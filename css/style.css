@@ -302,3 +302,32 @@ canvas#matchCanvas { position: fixed; inset: 0; z-index: 2; touch-action: none; 
 /* 3D match view: WebGL canvas underneath, the 2D canvas becomes a transparent overlay */
 canvas#match3d { position: fixed; inset: 0; z-index: 1; display: block; touch-action: none; background: #0a1630; }
 canvas#matchCanvas.overlay { background: transparent; }
+
+/* ---------------- broadcast presentation ---------------- */
+.caption {
+  position: absolute; left: 10px; right: 84px; bottom: calc(12px + var(--safe-bottom));
+  padding: 8px 12px; border-radius: 10px; border-left: 4px solid var(--accent);
+  background: rgba(6, 12, 28, .82); font-size: 13px; font-weight: 700; line-height: 1.35;
+}
+.caption:empty { display: none; }
+.cine-bar { position: absolute; left: 0; right: 0; height: 0; background: #000; transition: height .35s ease; }
+.cine-bar.top { top: 0; } .cine-bar.bottom { bottom: 0; }
+#matchHud.cinema .cine-bar { height: calc(7vh + var(--safe-top)); }
+#matchHud.cinema .hint { display: none; }
+#matchHud.cinema .mh-top { z-index: 2; }
+#matchHud.cinema .caption { right: 10px; bottom: calc(7vh + 58px); text-align: center; z-index: 2; }
+.skip-btn {
+  display: none; position: absolute; right: 12px; bottom: calc(7vh + 10px); z-index: 3; pointer-events: auto;
+  padding: 9px 16px; border-radius: 20px; background: rgba(255,255,255,.18); border: 1px solid var(--line); font-weight: 800; font-size: 14px;
+}
+#matchHud.cinema .skip-btn { display: block; }
+.replay-tag {
+  position: absolute; left: 12px; top: calc(7vh + var(--safe-top) + 8px); z-index: 3;
+  padding: 6px 12px; border-radius: 8px; background: #d6123a; font-weight: 900; font-style: italic; letter-spacing: 1.5px; font-size: 14px;
+  animation: blink 1.1s steps(2, start) infinite;
+}
+@keyframes blink { 50% { opacity: .75; } }
+@media (orientation: landscape) and (max-height: 520px) {
+  .caption { left: 12px; right: 100px; max-width: 520px; }
+  #matchHud.cinema .caption { bottom: calc(7vh + 6px); margin: 0 auto; }
+}

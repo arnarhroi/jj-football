@@ -35,6 +35,14 @@ Squads use real player names from the 2025-26 season as best known. Transfers wi
 - **Run:** hold your finger on the pitch; your player (yellow ring) runs towards it. If you let go, they keep dribbling towards goal on their own.
 - **Defend:** you control the player nearest the ball, who presses automatically. Swipe to slide tackle, or tap a team-mate to switch to them.
 
+**Broadcast presentation**
+
+- **Intro:** a fly-over of the stadium before kick-off.
+- **Goals:** the scorer celebrates (knee slide, spinning jump, aeroplane or dance) and team-mates join in, followed by two slow-motion replays. Tap to skip.
+- **Commentary:** two commentators react to goals, shots, saves and more, with subtitles. It uses the speech voices built into the phone, so how natural it sounds depends on the device. Turn it off in Settings; with Sound off you get subtitles only.
+
+Players are generic figures with varied faces and hair. They are not likenesses of the real footballers.
+
 **Shooting modes and Penalty Cup**
 
 - **Shoot:** swipe from the ball towards the spot you want to hit. A short swipe keeps the shot low and a long swipe sends it high.
@@ -68,6 +76,9 @@ js/storage.js         player profiles saved in localStorage, save codes
 js/match/teams.js     clubs, national teams, squads, formations, kits
 js/match/engine.js    11-a-side simulation: player AI, passing, tackling, keepers, set pieces
 js/match/render.js    top-down (2D) match renderer
+js/match/models3d.js  procedural 3D footballers (faces, hair, kit)
+js/match/cutscene.js  goal celebrations and replays
+js/match/commentary.js  spoken and subtitled match commentary
 js/match/render3d.js  3D match renderer (Three.js): stadium, animated players, cameras
 js/vendor/            Three.js r170 (MIT licence, see three.LICENSE), bundled so the game works offline
 js/match/mode.js      match screen: touch input, HUD, sounds

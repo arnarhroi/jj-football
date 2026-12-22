@@ -18,7 +18,7 @@ function load(key, def) {
 }
 function save(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* private mode */ } }
 
-const settings = load('jjf.settings', { sound: true, vibrate: true, seenHowto: false, matchView: '3d' });
+const settings = load('jjf.settings', { sound: true, vibrate: true, seenHowto: false, matchView: '3d', commentary: true });
 // Records and progress belong to the active player profile (see storage.js).
 initProfiles();
 const saved = profileData();
@@ -297,6 +297,8 @@ $('quitBtn').onclick = () => {
 
 $('optSound').checked = settings.sound;
 $('optVibrate').checked = settings.vibrate;
+$('optCommentary').checked = settings.commentary;
+$('optCommentary').onchange = (e) => { settings.commentary = e.target.checked; save('jjf.settings', settings); sfx('click'); };
 $('optSound').onchange = (e) => { settings.sound = e.target.checked; setSound(settings.sound); save('jjf.settings', settings); initAudio(); sfx('click'); };
 $('optVibrate').onchange = (e) => { settings.vibrate = e.target.checked; save('jjf.settings', settings); if (settings.vibrate) navigator.vibrate?.(30); };
 $('resetStats').onclick = () => {

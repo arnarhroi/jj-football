@@ -34,7 +34,7 @@ export class MatchRenderer {
     const k = snap ? 1 : Math.min(1, dt * 3.5);
     this.camX += (tx - this.camX) * k; this.camY += (ty - this.camY) * k;
     const hw = this.W / 2 / this.s, hh = this.H / 2 / this.s;
-    const mx = Math.max(0, HW + 4 - hw), my = Math.max(0, HL + 6 - hh);
+    const mx = Math.max(0, HW + 4 - hw), my = Math.max(0, HL + 6 - hh) + (m.poss ? 0 : 14); // celebrations may pan further
     this.camX = Math.max(-mx, Math.min(mx, this.camX));
     this.camY = Math.max(-my, Math.min(my, this.camY));
   }
@@ -56,7 +56,7 @@ export class MatchRenderer {
 
     // pass helpers: highlight team-mates you can tap
     const b = m.ball, user = m.teams[0];
-    const userBall = b.owner && b.owner.team === user;
+    const userBall = !ui.cinematic && b.owner && b.owner.team === user;
     // shadows
     for (const p of m.all) {
       g.fillStyle = 'rgba(0,0,0,0.25)';
@@ -65,11 +65,11 @@ export class MatchRenderer {
     const sorted = [...m.all].sort((a, c) => a.y - c.y);
     for (const p of sorted) {
       if (userBall && p.team === user && p !== b.owner && !p.isGK) this.ring(g, p, 'rgba(255,255,255,0.5)', 1.0 * SPRITE, 2);
-      if (p === m.ctrl) this.ring(g, p, '#ffd23f', 1.05 * SPRITE, 3);
+      if (p === m.ctrl && !ui.cinematic) this.ring(g, p, '#ffd23f', 1.05 * SPRITE, 3);
       this.drawPlayer(g, p);
     }
-    if (m.ctrl) this.drawLabel(g, m.ctrl);
-    if (b.owner && b.owner !== m.ctrl) this.drawLabel(g, b.owner, true);
+    if (m.ctrl && !ui.cinematic) this.drawLabel(g, m.ctrl);
+    if (!ui.cinematic && b.owner && b.owner !== m.ctrl) this.drawLabel(g, b.owner, true);
     this.drawBall(g, b);
     if (ui.swipe) this.drawSwipe(g, ui.swipe);
     if (ui.steer) {
@@ -80,7 +80,7 @@ export class MatchRenderer {
       g.strokeStyle = `rgba(255,210,63,${ui.tapMark.t})`; g.lineWidth = 3;
       g.beginPath(); g.arc(this.sx(ui.tapMark.x), this.sy(ui.tapMark.y), (1.6 - ui.tapMark.t) * s, 0, Math.PI * 2); g.stroke();
     }
-    this.drawRadar(g, m);
+    if (!ui.cinematic) this.drawRadar(g, m);
   }
 
   drawLines(g) {
