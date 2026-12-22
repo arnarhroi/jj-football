@@ -2,6 +2,8 @@
 import { Match } from './engine.js';
 import { MatchRenderer } from './render.js';
 import { sfx, crowdLevel } from '../audio.js';
+import { Commentator } from './commentary.js';
+import { Recorder, GoalShow } from './cutscene.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -21,6 +23,8 @@ export class MatchScreen {
     this.cv.addEventListener('pointermove', (e) => this.move(e));
     this.cv.addEventListener('pointerup', (e) => this.up(e));
     this.cv.addEventListener('pointercancel', () => this.cancel());
+    this.com = new Commentator((t) => { $('mCaption').textContent = t; });
+    $('mSkip').onclick = () => this.skip();
     $('matchPauseBtn').onclick = () => this.pause(true);
     $('mResume').onclick = () => { sfx('click'); this.pause(false); };
     $('mQuit').onclick = () => { sfx('click'); this.stop(); this.onQuit?.(); };
@@ -43,6 +47,10 @@ export class MatchScreen {
 
   /** opts: match options (see Match) + { settings, view: '2d' | '3d', onEnd(result), onQuit() } */
   async start(opts) {
+    // must happen before the first await, while still inside the tap that started the match
+    this.com.enabled = opts.settings.commentary !== false;
+    this.com.voice = !!opts.settings.sound;
+    this.com.unlock();
     this.r = (opts.view === '3d' && await this.get3D()) || this.r2d;
     const is3d = this.r !== this.r2d;
     this.cv3d.classList.toggle('hidden', !is3d);
@@ -60,15 +68,26 @@ export class MatchScreen {
     $('mhHome').textContent = h.short; $('mhAway').textContent = a.short;
     $('mhHomeKit').style.background = h.kit[0]; $('mhAwayKit').style.background = a.kit[0];
     this.updateHud();
-    this.banner('KICK OFF', `${h.name} v ${a.name}`, 'meh', 1.6);
-    this.hint('Tap a team-mate to pass · Swipe to shoot · Hold to run', 7);
-    sfx('whistle'); crowdLevel(0.07);
+    this.rec = new Recorder();
+    this.show = null; this.pending = null; this.prevOwner = null; this.quiet = 0; this.goals = new Map();
+    this.cinema(false);
+    crowdLevel(0.09);
+    const star = [...h.players, ...a.players].reduce((x, y) => (y.r > x.r ? y : x));
+    this.com.say('intro', { home: h.name, away: a.name }, 2, ['introCo', { star: this.surname(star.name) }]);
+    this.intro = 0;
+    this.banner(`${h.short} v ${a.short}`, `${h.name} · ${a.name}`, 'meh', 3.2);
+    $('mHint').textContent = '';
+    if (this.r.cinematic) { this.cinema(true); this.r.cinematic({ type: 'intro', t: 0 }, 0, true); }
+    else this.intro = 3.4;
     this.last = performance.now();
     requestAnimationFrame((t) => this.frame(t));
   }
 
   stop() {
     this.active = false;
+    this.com.stop();
+    this.r3d?.calm();
+    this.cinema(false);
     this.cv.classList.add('hidden');
     this.cv3d.classList.add('hidden');
     $('matchHud').classList.add('hidden');
@@ -80,7 +99,7 @@ export class MatchScreen {
     if (!this.active || this.ended) return;
     this.paused = p;
     $('matchPause').classList.toggle('hidden', !p);
-    if (p) this.cancel();
+    if (p) { this.cancel(); this.com.stop(); }
     else this.last = performance.now();
   }
 
@@ -89,6 +108,44 @@ export class MatchScreen {
     const dt = Math.min(0.05, (now - this.last) / 1000);
     this.last = now;
     if (!this.paused) {
+      if (this.intro !== null) this.playIntro(dt);
+      else if (this.show) this.playShow(dt);
+      else this.playMatch(now, dt);
+      if (this.uiState.tapMark) this.uiState.tapMark.t -= dt * 2;
+      this.updateHud();
+      if (this.m.state === 'full' && !this.ended) this.finish();
+    }
+    this.r.draw(this.m, this.uiState);
+    requestAnimationFrame((t) => this.frame(t));
+  }
+
+  /** Pre-match fly-over of the stadium (tap to skip). */
+  playIntro(dt) {
+    this.intro += dt;
+    if (this.r.cinematic) this.r.cinematic({ type: 'intro', t: this.intro }, dt);
+    if (this.intro < 4) return;
+    this.intro = null;
+    this.cinema(false);
+    this.r.follow(this.m, 0, true);
+    this.banner('KICK OFF', '', 'meh', 1.2);
+    this.hint('Tap a team-mate to pass · Swipe to shoot · Hold to run', 7);
+    sfx('whistle'); crowdLevel(0.07);
+    this.com.say('kickoff', {}, 1);
+  }
+
+  playShow(dt) {
+    const show = this.show;
+    show.update(dt);
+    if (show.done) return;
+    if (this.r.cinematic) { this.r.cinematic(show.camera(), dt, show.snap); show.snap = false; }
+    else {
+      // top-down view: stay with the scorer, then with the ball in the replay
+      const c = show.camera();
+      this.r.follow({ ball: { x: c.x, y: c.y, vx: 0, vy: 0 }, poss: null }, dt);
+    }
+  }
+
+  playMatch(now, dt) {
       // holding a finger still (or dragging slowly) steers the controlled player
       const p = this.ptr;
       if (p && !p.steering && now - p.t0 > 200) {
@@ -100,14 +157,80 @@ export class MatchScreen {
         const w = this.r.toWorld(p.cx, p.cy);
         this.m.userSteer(w); this.uiState.steer = w; this.uiState.swipe = null;
       }
-      this.m.update(dt);
-      this.r.follow(this.m, dt);
-      if (this.uiState.tapMark) this.uiState.tapMark.t -= dt * 2;
-      this.updateHud();
-      if (this.m.state === 'full' && !this.ended) this.finish();
-    }
-    this.r.draw(this.m, this.uiState);
-    requestAnimationFrame((t) => this.frame(t));
+      const m = this.m;
+      m.update(dt);
+      for (const p of m.all) p.kick = p === m.ball.last && p.kickCD > 0.12 ? 1 : 0;
+      this.r.follow(m, dt);
+      if (m.state === 'play' || m.state === 'goal') this.rec.tick(m, dt);
+      this.narrate(dt);
+      // let the ball hit the net, then start the celebrations
+      if (this.pending && m.state === 'goal' && m.stateT > 0.8) this.startShow();
+  }
+
+  startShow() {
+    const m = this.m, { team, scorer, info } = this.pending;
+    this.pending = null;
+    this.cancel();
+    this.cinema(true);
+    $('mHint').textContent = '';
+    const user = team === m.teams[0];
+    this.show = new GoalShow(m, this.rec, team, scorer, {
+      onCelebrate: () => {
+        this.r3d && this.r === this.r3d && this.r3d.celebrate(m.oppY(team), [team.kit[0], team.kit[1] || team.kit[2], '#ffffff', '#ffd23f']);
+        this.banner(user ? 'GOAL!' : `${team.short} SCORE`, info, user ? 'good' : 'bad', 3.4);
+      },
+      onReplay: (n) => {
+        $('mReplay').classList.remove('hidden');
+        if (n === 1) this.com.say('replay', {}, 4, ['replayCo']); // cuts over any goal chatter
+      },
+      onEnd: () => {
+        this.show = null;
+        this.cinema(false);
+        this.r3d?.calm();
+        this.rec.clear();
+        this.prevOwner = null;
+        m.stateT = 10;          // the engine now restarts from the centre
+        m.acc = 0;
+        this.r.follow(m, 0, true);
+        this.com.say('restart', { team: team.opp.name, score: this.scoreLine() }, 1);
+      },
+    });
+  }
+
+  /** Letterboxed "TV" mode for the intro, celebrations and replays. */
+  cinema(on) {
+    this.uiState.cinematic = on;
+    $('matchHud').classList.toggle('cinema', on);
+    if (!on) $('mReplay').classList.add('hidden');
+  }
+
+  skip() {
+    if (this.paused || !this.active) return;
+    if (this.intro !== null) this.intro = 99;
+    else this.show?.skip();
+  }
+
+  surname(n) {
+    const parts = n.replace(' (OG)', '').split(' ');
+    // "Júnior", "Neto" or "Pedro" alone would be the wrong thing to shout
+    if (/^(júnior|junior|jr\.?|neto|pedro)$/i.test(parts[parts.length - 1])) return parts.join(' ');
+    return parts.length > 2 && /^(van|de|di|da|le|dos)$/i.test(parts[parts.length - 2]) ? parts.slice(-2).join(' ') : parts[parts.length - 1]; }
+
+  scoreLine() { const [h, a] = this.m.teams; return `${h.name} ${h.score}, ${a.name} ${a.score}`; }
+
+  /** Running commentary on who has the ball, with the odd bit of colour in quiet spells. */
+  narrate(dt) {
+    const m = this.m, o = m.ball.owner;
+    this.quiet = this.com.busy ? 0 : this.quiet + dt;
+    if (m.state !== 'play') return;
+    if (o && o !== this.prevOwner) {
+      this.prevOwner = o;
+      const vars = { player: this.surname(o.name), team: o.team.name };
+      if (this.quiet > 0.8) {
+        if (m.prog(o.team, o.y) > 0.72) this.com.say('attack', vars, 1);
+        else if (Math.random() < 0.6) this.com.say('touch', vars, 0);
+      }
+    } else if (this.quiet > 9) this.com.say('colour', { team: m.poss.name }, 0);
   }
 
   updateHud() {
@@ -129,6 +252,7 @@ export class MatchScreen {
   // ------------------------------------------------------------------ events
   event(type, d) {
     const user = this.m.teams[0];
+    this.commentate(type, d);
     switch (type) {
       case 'kick': sfx('kick', d.power ?? 0.5); break;
       case 'goal': {
@@ -138,7 +262,7 @@ export class MatchScreen {
           sfx('cheer'); crowdLevel(0.14); setTimeout(() => crowdLevel(0.07), 2500);
           if (this.settings?.vibrate && navigator.vibrate) navigator.vibrate([30, 40, 80]);
         } else sfx('groan');
-        this.banner('GOAL!', `${d.scorer} ${d.minute}'`, mine ? 'good' : 'bad', 2.6);
+        this.pending = { team: d.team, scorer: this.m.ball.last, info: `${d.scorer} ${d.minute}'` };
         break;
       }
       case 'save': sfx('save'); this.banner(d.parry ? 'PARRIED!' : 'SAVED!', '', d.team === user ? 'good' : 'bad', 1); break;
@@ -151,6 +275,39 @@ export class MatchScreen {
       case 'throwin': this.banner('THROW-IN', '', 'meh', 0.7); if (d.team === user) this.hint('Tap a team-mate to throw it to them', 3); break;
       case 'goalkick': this.banner('GOAL KICK', '', 'meh', 0.7); break;
       case 'miss': if (d.team === user) sfx('groan'); break;
+    }
+  }
+
+  commentate(type, d) {
+    const m = this.m, b = m.ball;
+    const name = (p) => (p ? this.surname(p.name) : 'the defender');
+    switch (type) {
+      case 'kick': if (b.shot) this.com.say('shot', { player: name(b.shot.by), team: b.shot.team.name }, 2); break;
+      case 'goal': {
+        const T = d.team, O = T.opp, og = d.scorer.includes('(OG)');
+        const player = this.surname(d.scorer);
+        const n = og ? 0 : (this.goals.get(d.scorer) || 0) + 1;
+        if (!og) this.goals.set(d.scorer, n);
+        let key = 'goal';
+        if (og) key = 'owngoal';
+        else if (n >= 3) key = 'hattrick';
+        else if (d.minute >= 85 && T.score - O.score >= 0 && T.score - O.score <= 1) key = T.score > O.score ? 'late' : 'equaliser';
+        else if (n === 2) key = 'brace';
+        else if (T.score + O.score === 1) key = 'opener';
+        else if (T.score === O.score) key = 'equaliser';
+        else if (T.score === O.score + 1) key = 'ahead';
+        this.com.say(key, { player, team: T.name }, 3, og ? null : ['goalCo']);
+        break;
+      }
+      // the keeper is the team's own, whichever way the event was raised
+      case 'save': this.com.say(d.parry ? 'parry' : 'save', { player: name(d.team.gk) }, 2); break;
+      case 'post': this.com.say('post', {}, 2); break;
+      case 'miss': this.com.say('miss', { player: name(b.last) }, 2); break;
+      case 'block': this.com.say('block', { team: d.team.name }, 1); break;
+      case 'tackle': if (Math.random() < 0.3) this.com.say('tackle', { team: d.team.name }, 1); break;
+      case 'corner': this.com.say('corner', { team: d.team.name }, 1); break;
+      case 'half': this.com.say('half', { score: this.scoreLine() }, 3); break;
+      case 'full': this.com.say('full', { score: this.scoreLine() }, 3); break;
     }
   }
 
@@ -174,6 +331,7 @@ export class MatchScreen {
 
   down(e) {
     if (this.paused || this.ptr) return;
+    if (this.uiState.cinematic) { this.skip(); return; }
     const p = this.pt(e);
     this.ptr = { id: e.pointerId, t0: p.t, x0: p.x, y0: p.y, cx: p.x, cy: p.y, pts: [p], steering: false };
     this.cv.setPointerCapture?.(e.pointerId);
