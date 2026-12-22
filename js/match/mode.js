@@ -4,6 +4,7 @@ import { MatchRenderer } from './render.js';
 import { sfx, crowdLevel } from '../audio.js';
 import { Commentator } from './commentary.js';
 import { Recorder, GoalShow } from './cutscene.js';
+import { calledName } from './lines.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -50,7 +51,6 @@ export class MatchScreen {
     // must happen before the first await, while still inside the tap that started the match
     this.com.enabled = opts.settings.commentary !== false;
     this.com.voice = !!opts.settings.sound;
-    this.com.unlock();
     this.r = (opts.view === '3d' && await this.get3D()) || this.r2d;
     const is3d = this.r !== this.r2d;
     this.cv3d.classList.toggle('hidden', !is3d);
@@ -72,8 +72,11 @@ export class MatchScreen {
     this.show = null; this.pending = null; this.prevOwner = null; this.quiet = 0; this.goals = new Map();
     this.cinema(false);
     crowdLevel(0.09);
-    const star = [...h.players, ...a.players].reduce((x, y) => (y.r > x.r ? y : x));
-    this.com.say('intro', { home: h.name, away: a.name }, 2, ['introCo', { star: this.surname(star.name) }]);
+    const match = this.m;
+    const squads = [...h.players, ...a.players].map((p) => calledName(p.name));
+    this.com.prepare([h.name, a.name], squads).then(() => {
+      if (this.m === match && this.active && this.intro !== null) this.com.say('intro', {}, 2, ['introCo']);
+    });
     this.intro = 0;
     this.banner(`${h.short} v ${a.short}`, `${h.name} · ${a.name}`, 'meh', 3.2);
     $('mHint').textContent = '';
@@ -130,7 +133,7 @@ export class MatchScreen {
     this.banner('KICK OFF', '', 'meh', 1.2);
     this.hint('Tap a team-mate to pass · Swipe to shoot · Hold to run', 7);
     sfx('whistle'); crowdLevel(0.07);
-    this.com.say('kickoff', {}, 1);
+    this.com.say('kickoff', {}, 2);
   }
 
   playShow(dt) {
@@ -192,7 +195,7 @@ export class MatchScreen {
         m.stateT = 10;          // the engine now restarts from the centre
         m.acc = 0;
         this.r.follow(m, 0, true);
-        this.com.say('restart', { team: team.opp.name, score: this.scoreLine() }, 1);
+        this.com.say('restart', { team: team.opp.name, score: this.scoreVars() }, 1);
       },
     });
   }
@@ -210,13 +213,7 @@ export class MatchScreen {
     else this.show?.skip();
   }
 
-  surname(n) {
-    const parts = n.replace(' (OG)', '').split(' ');
-    // "Júnior", "Neto" or "Pedro" alone would be the wrong thing to shout
-    if (/^(júnior|junior|jr\.?|neto|pedro)$/i.test(parts[parts.length - 1])) return parts.join(' ');
-    return parts.length > 2 && /^(van|de|di|da|le|dos)$/i.test(parts[parts.length - 2]) ? parts.slice(-2).join(' ') : parts[parts.length - 1]; }
-
-  scoreLine() { const [h, a] = this.m.teams; return `${h.name} ${h.score}, ${a.name} ${a.score}`; }
+  scoreVars() { const [h, a] = this.m.teams; return { home: h.name, hg: h.score, away: a.name, ag: a.score }; }
 
   /** Running commentary on who has the ball, with the odd bit of colour in quiet spells. */
   narrate(dt) {
@@ -225,7 +222,7 @@ export class MatchScreen {
     if (m.state !== 'play') return;
     if (o && o !== this.prevOwner) {
       this.prevOwner = o;
-      const vars = { player: this.surname(o.name), team: o.team.name };
+      const vars = { player: calledName(o.name), team: o.team.name };
       if (this.quiet > 0.8) {
         if (m.prog(o.team, o.y) > 0.72) this.com.say('attack', vars, 1);
         else if (Math.random() < 0.6) this.com.say('touch', vars, 0);
@@ -280,12 +277,12 @@ export class MatchScreen {
 
   commentate(type, d) {
     const m = this.m, b = m.ball;
-    const name = (p) => (p ? this.surname(p.name) : 'the defender');
+    const name = (p) => (p ? calledName(p.name) : 'the defender');
     switch (type) {
       case 'kick': if (b.shot) this.com.say('shot', { player: name(b.shot.by), team: b.shot.team.name }, 2); break;
       case 'goal': {
         const T = d.team, O = T.opp, og = d.scorer.includes('(OG)');
-        const player = this.surname(d.scorer);
+        const player = calledName(d.scorer);
         const n = og ? 0 : (this.goals.get(d.scorer) || 0) + 1;
         if (!og) this.goals.set(d.scorer, n);
         let key = 'goal';
@@ -306,8 +303,8 @@ export class MatchScreen {
       case 'block': this.com.say('block', { team: d.team.name }, 1); break;
       case 'tackle': if (Math.random() < 0.3) this.com.say('tackle', { team: d.team.name }, 1); break;
       case 'corner': this.com.say('corner', { team: d.team.name }, 1); break;
-      case 'half': this.com.say('half', { score: this.scoreLine() }, 3); break;
-      case 'full': this.com.say('full', { score: this.scoreLine() }, 3); break;
+      case 'half': this.com.say('half', { score: this.scoreVars() }, 3); break;
+      case 'full': this.com.say('full', { score: this.scoreVars() }, 3); break;
     }
   }
 

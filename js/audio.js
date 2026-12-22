@@ -104,5 +104,46 @@ export function sfx(name, power = 1) {
 }
 
 export function crowdLevel(v) {
+  crowdBase = v;
   if (crowdGain && ctx) crowdGain.gain.setTargetAtTime(v, ctx.currentTime, 0.4);
+}
+
+// ---------------------------------------------------------------- recorded voice clips
+let voiceBus = null, voiceSrc = [], duckT = 0, crowdBase = 0.05;
+
+/** Fetch and decode a clip. Returns null if audio isn't available or the file can't be read. */
+export async function loadClip(url) {
+  if (!ctx) return null;
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const data = await res.arrayBuffer();
+    // callback form: older iPhones have no promise version
+    return await new Promise((ok) => ctx.decodeAudioData(data, ok, () => ok(null)));
+  } catch { return null; }
+}
+
+/** Play clips back to back, turning the crowd down meanwhile. Returns the length in milliseconds. */
+export function playClips(buffers) {
+  stopClips();
+  if (!ctx || !enabled) return 0;
+  if (!voiceBus) { voiceBus = ctx.createGain(); voiceBus.gain.value = 1.25; voiceBus.connect(master); }
+  let t = ctx.currentTime + 0.03;
+  for (const b of buffers) {
+    const s = ctx.createBufferSource();
+    s.buffer = b; s.connect(voiceBus); s.start(t);
+    voiceSrc.push(s);
+    t += b.duration + 0.02;
+  }
+  const ms = (t - ctx.currentTime) * 1000;
+  crowdGain?.gain.setTargetAtTime(crowdBase * 0.55, ctx.currentTime, 0.15);
+  duckT = setTimeout(() => crowdLevel(crowdBase), ms);
+  return ms;
+}
+
+export function stopClips() {
+  clearTimeout(duckT);
+  for (const s of voiceSrc) { try { s.stop(); } catch { /* already finished */ } }
+  voiceSrc = [];
+  if (crowdGain && ctx) crowdGain.gain.setTargetAtTime(crowdBase, ctx.currentTime, 0.3);
 }
