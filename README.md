@@ -39,7 +39,7 @@ Squads use real player names from the 2025-26 season as best known. Transfers wi
 
 - **Intro:** a fly-over of the stadium before kick-off.
 - **Goals:** the scorer celebrates (knee slide, spinning jump, aeroplane or dance) and team-mates join in, followed by two slow-motion replays. Tap to skip.
-- **Commentary:** two commentators react to goals, shots, saves and more, with subtitles. It uses the speech voices built into the phone, so how natural it sounds depends on the device. Turn it off in Settings; with Sound off you get subtitles only.
+- **Commentary:** two British commentators in a Premier League broadcast style call goals, shots, saves and more, with subtitles. The voices are generated in advance with the [Kokoro](https://github.com/hexgrad/kokoro) neural voice model (Apache-2.0) and played as audio clips, so they sound the same on every phone. Turn commentary off in Settings; with Sound off you get subtitles only.
 
 Players are generic figures with varied faces and hair. They are not likenesses of the real footballers.
 
@@ -78,7 +78,9 @@ js/match/engine.js    11-a-side simulation: player AI, passing, tackling, keeper
 js/match/render.js    top-down (2D) match renderer
 js/match/models3d.js  procedural 3D footballers (faces, hair, kit)
 js/match/cutscene.js  goal celebrations and replays
-js/match/commentary.js  spoken and subtitled match commentary
+js/match/commentary.js  plays and subtitles match commentary
+js/match/lines.js     the commentary script
+voice/                recorded commentary clips (rebuild with tools/voices/make_voices.py)
 js/match/render3d.js  3D match renderer (Three.js): stadium, animated players, cameras
 js/vendor/            Three.js r170 (MIT licence, see three.LICENSE), bundled so the game works offline
 js/match/mode.js      match screen: touch input, HUD, sounds
