@@ -34,6 +34,13 @@
     <div id="mBanner" class="banner"><div class="banner-main"></div><div class="banner-sub"></div></div>
     <div id="mHint" class="hint"></div>
     <div id="mCaption" class="caption"></div>
+    <div id="pad" class="hidden">
+      <div id="stickZone"><div id="stickBase"><div id="stickKnob"></div></div></div>
+      <button class="act shoot" data-act="shoot"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="22" cy="8" r="3.6"/><path d="M20 13l-6 9 7 3-3 10M14 22l-7 3M20 13l9 6M17 18l-9-4"/><circle cx="31" cy="32" r="4" /></svg><span>SHOOT</span></button>
+      <button class="act through" data-act="through"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 31L30 9M30 9h-10M30 9v10"/><circle cx="10" cy="14" r="4"/></svg><span>THROUGH</span></button>
+      <button class="act pass" data-act="pass"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 20h24M31 20l-8-8M31 20l-8 8"/><circle cx="7" cy="20" r="4"/></svg><span>PASS</span></button>
+      <button class="act sprint" data-act="sprint"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="26" cy="8" r="3.6"/><path d="M24 13l-7 9 8 5-5 9M17 22l-6 6M24 13l8 8M22 16l-10-2M3 14h6M3 21h5"/></svg><span>SPRINT &amp; SKILLS</span></button>
+    </div>
     <div class="cine-bar top"></div><div class="cine-bar bottom"></div>
     <div id="mReplay" class="replay-tag hidden">● REPLAY</div>
     <button id="mSkip" class="skip-btn">Skip ⏭</button>
@@ -41,9 +48,9 @@
   <section id="matchPause" class="screen modal hidden">
     <h2>Paused</h2>
     <div class="howto">
-      <div class="tip"><b>👆 Tap a team-mate</b><span>to pass to them. Tap open space to play the ball into it.</span></div>
-      <div class="tip"><b>💨 Swipe</b><span>with the ball to shoot (towards goal) or hoof it. Without the ball, swipe to slide tackle.</span></div>
-      <div class="tip"><b>✋ Hold your finger</b><span>on the pitch and your player (yellow ring) runs there.</span></div>
+      <div class="tip"><b>🕹 With the ball</b><span>Stick to move and aim. PASS, THROUGH (into space), hold SHOOT for power, hold SPRINT, double-tap it for a skill.</span></div>
+      <div class="tip"><b>🛡 Without it</b><span>SWITCH player, hold PRESS to send a team-mate, TACKLE to slide in.</span></div>
+      <div class="tip"><b>👆 Tap &amp; swipe mode</b><span>Tap a team-mate to pass, swipe to shoot or tackle, hold the pitch to run.</span></div>
     </div>
     <button class="big-btn primary" id="mResume">Resume</button>
     <button class="big-btn alt" id="mQuit">Quit match</button>
@@ -97,7 +104,7 @@
     <div class="menu-buttons">
       <button class="big-btn primary" data-comp="league">🦁 Premier League<small>A full season · 20 clubs</small></button>
       <button class="big-btn" data-comp="ucl">⭐ Champions League<small>Groups, then knockouts</small></button>
-      <button class="big-btn" data-comp="wc">🌍 World Cup<small>16 nations</small></button>
+      <button class="big-btn" data-comp="wc">🌍 World Cup<small>32 nations</small></button>
       <button class="big-btn alt" data-comp="friendly">🤝 Friendly<small>Any two teams</small></button>
     </div>
     <label class="field-label">Difficulty</label>
@@ -108,8 +115,14 @@
     </div>
     <label class="field-label">View</label>
     <div class="chips" data-group="matchView">
-      <button data-v="3d" class="on">3D</button>
-      <button data-v="2d">2D (from above)</button>
+      <button data-v="3d" class="on">3D side</button>
+      <button data-v="behind">3D behind</button>
+      <button data-v="2d">2D</button>
+    </div>
+    <label class="field-label">Controls</label>
+    <div class="chips" data-group="matchControls">
+      <button data-v="buttons" class="on">Joystick &amp; buttons</button>
+      <button data-v="touch">Tap &amp; swipe</button>
     </div>
     <label class="field-label">Match length</label>
     <div class="chips" data-group="matchLen">
@@ -133,14 +146,16 @@
   </section>
 
   <!-- Line-up -->
-  <section id="lineup" class="screen hidden top">
-    <h2 id="lineupTitle">Line-up</h2>
-    <p class="sub">Tap a player, then tap another to swap them.</p>
-    <div class="chips" id="formChips"></div>
-    <div id="xiList" class="squad-list"></div>
-    <label class="field-label">Substitutes</label>
-    <div id="benchList" class="squad-list"></div>
-    <button class="big-btn primary sticky" id="lineupDone">Done</button>
+  <section id="lineup" class="screen hidden team-screen">
+    <div class="ts-info">
+      <div id="tsBadge"></div>
+      <div class="ts-title"><h2 id="tsName">Team</h2><div class="ts-ovr"><b id="tsOvr">80</b> OVR</div></div>
+      <button class="ts-btn" id="tsForm" aria-label="Change formation">4-3-3</button>
+      <button class="ts-btn" id="tsBest">Best XI</button>
+    </div>
+    <div id="tsPitch" class="ts-pitch"><div class="cards"></div></div>
+    <div class="ts-subs"><h3>Substitutes</h3><div id="tsBench"></div></div>
+    <button class="big-btn primary" id="lineupDone">Done</button>
   </section>
 
   <!-- Competition hub -->
@@ -244,7 +259,7 @@
   <section id="howto" class="screen hidden">
     <h2>How to play</h2>
     <div class="howto">
-      <div class="tip"><b>⚽ In a match</b><span>Tap a team-mate to pass. Swipe towards goal to shoot. Hold your finger on the pitch to run there. Without the ball, swipe to slide tackle.</span></div>
+      <div class="tip"><b>⚽ In a match</b><span>Move with the joystick on the left. Pass, play a through ball, hold Shoot for power, and hold Sprint (double-tap it for a skill). Turn your phone sideways for the best view. You can switch to tap-and-swipe controls on the Play Match screen.</span></div>
       <div class="tip"><b>👆 Swipe to shoot</b><span>In the shooting games, put your finger on the ball and flick towards where you want it to go. A short swipe keeps it low, a long one goes high.</span></div>
       <div class="tip"><b>💨 Speed = power</b><span>Flick fast to blast it past the keeper — but too hard and it might fly over.</span></div>
       <div class="tip"><b>🌀 Curve it</b><span>Bend your swipe like a banana to curl the ball round the wall.</span></div>

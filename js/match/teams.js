@@ -251,6 +251,52 @@ export const NATIONS = [
      11 Hákon Arnar Haraldsson MF 77; 14 Ísak Bergmann Jóhannesson MF 74; 8 Arnór Ingvi Traustason MF 70; 7 Jóhann Berg Guðmundsson MF 71;
      16 Stefán Teitur Þórðarson MF 70; 17 Mikael Egill Ellertsson MF 70; 10 Albert Guðmundsson FW 79; 9 Orri Steinn Óskarsson FW 75;
      22 Andri Lucas Guðjohnsen FW 72; 21 Jón Dagur Þorsteinsson FW 71`),
+  T('ITA', "Italy", 'ITA', ['#1D5CD0', null, '#FFFFFF', '#1D5CD0'], ['#FFFFFF', null, '#1D5CD0', '#FFFFFF'],
+    `1 Gianluigi Donnarumma GK 88; 12 Guglielmo Vicario GK 83; 23 Alessandro Bastoni DF 86; 5 Riccardo Calafiori DF 81; 22 Giovanni Di Lorenzo DF 83; 3 Federico Dimarco DF 84; 4 Alessandro Buongiorno DF 82; 2 Andrea Cambiaso DF 80; 18 Nicolò Barella MF 86; 8 Sandro Tonali MF 84; 6 Manuel Locatelli MF 81; 16 Davide Frattesi MF 80; 10 Giacomo Raspadori FW 79; 9 Mateo Retegui FW 81; 19 Moise Kean FW 83; 14 Matteo Politano FW 79; 11 Riccardo Orsolini FW 79`),
+  T('COL', "Colombia", 'COL', ['#FFD200', null, '#1B2C6B', '#C8102E'], ['#1B2C6B', null, '#1B2C6B', '#1B2C6B'],
+    `1 Camilo Vargas GK 76; 12 David Ospina GK 74; 23 Davinson Sánchez DF 79; 3 Jhon Lucumí DF 79; 21 Daniel Muñoz DF 80; 17 Johan Mojica DF 76; 4 Santiago Arias DF 73; 2 Yerry Mina DF 75; 16 Jefferson Lerma MF 76; 6 Richard Ríos MF 79; 10 James Rodríguez MF 80; 11 Jhon Arias MF 80; 8 Kevin Castaño MF 74; 7 Luis Díaz FW 85; 9 Jhon Durán FW 78; 19 Luis Suárez FW 81; 18 Jhon Córdoba FW 77`),
+  T('SUI', "Switzerland", 'SUI', ['#C8102E', null, '#FFFFFF', '#C8102E'], ['#FFFFFF', null, '#C8102E', '#FFFFFF'],
+    `1 Gregor Kobel GK 85; 12 Yvon Mvogo GK 75; 5 Manuel Akanji DF 83; 4 Nico Elvedi DF 78; 13 Ricardo Rodríguez DF 75; 2 Silvan Widmer DF 74; 3 Miro Muheim DF 76; 22 Fabian Schär DF 79; 10 Granit Xhaka MF 81; 8 Remo Freuler MF 78; 6 Denis Zakaria MF 79; 20 Michel Aebischer MF 75; 15 Djibril Sow MF 76; 7 Breel Embolo FW 79; 17 Ruben Vargas FW 77; 19 Dan Ndoye FW 79; 9 Zeki Amdouni FW 75`),
+  T('DEN', "Denmark", 'DEN', ['#C60C30', null, '#FFFFFF', '#C60C30'], ['#FFFFFF', null, '#C60C30', '#FFFFFF'],
+    `1 Kasper Schmeichel GK 78; 16 Mads Hermansen GK 76; 4 Andreas Christensen DF 81; 6 Joachim Andersen DF 79; 2 Jannik Vestergaard DF 74; 5 Joakim Mæhle DF 77; 17 Victor Kristiansen DF 75; 13 Rasmus Kristensen DF 76; 23 Pierre-Emile Højbjerg MF 82; 10 Christian Eriksen MF 80; 8 Morten Hjulmand MF 82; 21 Morten Frendrup MF 78; 7 Mikkel Damsgaard MF 78; 9 Rasmus Højlund FW 80; 11 Andreas Skov Olsen FW 77; 19 Jonas Wind FW 76; 20 Gustav Isaksen FW 77`),
+  T('SWE', "Sweden", 'SWE', ['#FFCD00', null, '#005293', '#FFCD00'], ['#005293', null, '#005293', '#005293'],
+    `1 Robin Olsen GK 74; 12 Viktor Johansson GK 74; 3 Victor Lindelöf DF 77; 4 Isak Hien DF 80; 2 Emil Holm DF 75; 5 Gabriel Gudmundsson DF 75; 6 Carl Starfelt DF 75; 14 Daniel Svensson DF 77; 8 Hugo Larsson MF 79; 16 Lucas Bergvall MF 78; 18 Yasin Ayari MF 76; 20 Jesper Karlström MF 74; 9 Alexander Isak FW 87; 17 Viktor Gyökeres FW 85; 11 Anthony Elanga FW 79; 19 Dejan Kulusevski FW 81; 21 Roony Bardghji FW 74`),
+  T('NOR', "Norway", 'NOR', ['#BA0C2F', null, '#FFFFFF', '#00205B'], ['#FFFFFF', null, '#00205B', '#FFFFFF'],
+    `1 Ørjan Nyland GK 75; 12 Egil Selvik GK 70; 3 Kristoffer Ajer DF 76; 4 Leo Østigård DF 74; 14 Julian Ryerson DF 78; 5 David Møller Wolfe DF 75; 15 Torbjørn Heggem DF 76; 2 Marcus Holmgren Pedersen DF 73; 10 Martin Ødegaard MF 87; 8 Sander Berge MF 77; 6 Patrick Berg MF 76; 18 Kristian Thorstvedt MF 75; 9 Erling Haaland FW 91; 7 Alexander Sørloth FW 80; 20 Antonio Nusa FW 78; 11 Oscar Bobb FW 77; 19 Jørgen Strand Larsen FW 79`),
+  T('POL', "Poland", 'POL', ['#FFFFFF', null, '#C8102E', '#FFFFFF'], ['#C8102E', null, '#C8102E', '#C8102E'],
+    `1 Łukasz Skorupski GK 78; 12 Marcin Bułka GK 76; 5 Jan Bednarek DF 77; 14 Jakub Kiwior DF 78; 2 Matty Cash DF 79; 3 Jan Ziółkowski DF 70; 4 Paweł Dawidowicz DF 72; 18 Przemysław Wiśniewski DF 72; 10 Piotr Zieliński MF 79; 8 Sebastian Szymański MF 77; 16 Bartosz Slisz MF 73; 21 Jakub Moder MF 73; 9 Robert Lewandowski FW 86; 7 Nicola Zalewski FW 77; 19 Jakub Kamiński FW 76; 11 Karol Świderski FW 74; 23 Krzysztof Piątek FW 76`),
+  T('AUT', "Austria", 'AUT', ['#ED2939', null, '#FFFFFF', '#ED2939'], ['#FFFFFF', null, '#1B1B1B', '#FFFFFF'],
+    `1 Alexander Schlager GK 75; 13 Patrick Pentz GK 74; 8 David Alaba DF 81; 3 Kevin Danso DF 78; 5 Stefan Posch DF 76; 15 Philipp Lienhart DF 77; 16 Phillipp Mwene DF 74; 4 Maximilian Wöber DF 74; 9 Marcel Sabitzer MF 79; 6 Nicolas Seiwald MF 78; 24 Xaver Schlager MF 80; 27 Konrad Laimer MF 80; 19 Christoph Baumgartner MF 80; 20 Romano Schmid MF 78; 7 Marko Arnautović FW 75; 11 Michael Gregoritsch FW 75; 18 Patrick Wimmer FW 75`),
+  T('TUR', "Turkey", 'TUR', ['#E30A17', null, '#FFFFFF', '#E30A17'], ['#FFFFFF', null, '#E30A17', '#FFFFFF'],
+    `1 Uğurcan Çakır GK 79; 23 Altay Bayındır GK 74; 4 Merih Demiral DF 79; 14 Abdülkerim Bardakcı DF 77; 2 Zeki Çelik DF 76; 20 Ferdi Kadıoğlu DF 79; 3 Çağlar Söyüncü DF 76; 18 Mert Müldür DF 74; 10 Hakan Çalhanoğlu MF 85; 8 Arda Güler MF 83; 6 Orkun Kökçü MF 79; 16 İsmail Yüksek MF 76; 11 Kenan Yıldız FW 84; 7 Kerem Aktürkoğlu FW 79; 9 Barış Alper Yılmaz FW 79; 21 İrfan Can Kahveci FW 76; 19 Deniz Gül FW 71`),
+  T('SRB', "Serbia", 'SRB', ['#C6363C', null, '#0C4076', '#FFFFFF'], ['#FFFFFF', null, '#FFFFFF', '#FFFFFF'],
+    `1 Predrag Rajković GK 77; 23 Vanja Milinković-Savić GK 79; 4 Nikola Milenković DF 81; 2 Strahinja Pavlović DF 79; 13 Miloš Veljković DF 74; 25 Filip Mladenović DF 73; 14 Kosta Nedeljković DF 72; 5 Strahinja Eraković DF 72; 6 Nemanja Gudelj MF 75; 17 Saša Lukić MF 75; 22 Lazar Samardžić MF 76; 8 Ivan Ilić MF 74; 10 Dušan Tadić MF 77; 9 Aleksandar Mitrović FW 80; 7 Dušan Vlahović FW 82; 11 Luka Jović FW 76; 19 Andrija Živković FW 76`),
+  T('SCO', "Scotland", 'SCO', ['#0B2349', null, '#FFFFFF', '#0B2349'], ['#F5E6C8', null, '#F5E6C8', '#F5E6C8'],
+    `1 Angus Gunn GK 73; 12 Craig Gordon GK 72; 3 Andrew Robertson DF 80; 2 Aaron Hickey DF 76; 5 Grant Hanley DF 72; 6 John Souttar DF 73; 13 Jack Hendry DF 72; 22 Nathan Patterson DF 73; 4 Scott McTominay MF 86; 7 John McGinn MF 80; 8 Billy Gilmour MF 78; 11 Ryan Christie MF 75; 23 Kenny McLean MF 72; 19 Lewis Ferguson MF 78; 10 Ché Adams FW 76; 9 Lyndon Dykes FW 70; 17 Ben Gannon-Doak FW 74`),
+  T('WAL', "Wales", 'WAL', ['#C8102E', null, '#C8102E', '#C8102E'], ['#F4E04D', null, '#0B6B3A', '#F4E04D'],
+    `1 Karl Darlow GK 72; 12 Danny Ward GK 70; 4 Ben Davies DF 76; 6 Joe Rodon DF 76; 14 Neco Williams DF 77; 5 Chris Mepham DF 72; 3 Jay Dasilva DF 70; 2 Dylan Lawlor DF 68; 16 Ethan Ampadu MF 76; 8 Harry Wilson MF 78; 10 Aaron Ramsey MF 72; 7 David Brooks MF 75; 15 Jordan James MF 72; 18 Sorba Thomas MF 72; 11 Brennan Johnson FW 78; 9 Kieffer Moore FW 72; 20 Daniel James FW 75`),
+  T('SEN', "Senegal", 'SEN', ['#FFFFFF', null, '#FFFFFF', '#FFFFFF'], ['#0B6B3A', null, '#0B6B3A', '#0B6B3A'],
+    `1 Édouard Mendy GK 80; 23 Mory Diaw GK 73; 3 Kalidou Koulibaly DF 80; 19 Moussa Niakhaté DF 79; 14 Ismail Jakobs DF 75; 25 El Hadji Malick Diouf DF 76; 15 Krépin Diatta DF 75; 4 Abdoulaye Seck DF 72; 8 Lamine Camara MF 79; 5 Idrissa Gueye MF 76; 17 Pape Matar Sarr MF 79; 26 Pape Gueye MF 77; 10 Sadio Mané FW 82; 18 Ismaïla Sarr FW 80; 13 Iliman Ndiaye FW 79; 9 Nicolas Jackson FW 79; 11 Boulaye Dia FW 76`),
+  T('NGA', "Nigeria", 'NGA', ['#0F8A4A', null, '#FFFFFF', '#0F8A4A'], ['#FFFFFF', null, '#0F8A4A', '#FFFFFF'],
+    `23 Stanley Nwabali GK 75; 1 Maduka Okoye GK 74; 5 William Troost-Ekong DF 74; 21 Calvin Bassey DF 77; 2 Ola Aina DF 79; 6 Semi Ajayi DF 71; 3 Zaidu Sanusi DF 74; 12 Bright Osayi-Samuel DF 73; 4 Wilfred Ndidi MF 80; 17 Alex Iwobi MF 78; 18 Frank Onyeka MF 74; 8 Raphael Onyedika MF 76; 9 Victor Osimhen FW 87; 22 Ademola Lookman FW 85; 15 Moses Simon FW 76; 7 Samuel Chukwueze FW 78; 14 Victor Boniface FW 80`),
+  T('EGY', "Egypt", 'EGY', ['#CE1126', null, '#FFFFFF', '#1B1B1B'], ['#FFFFFF', null, '#1B1B1B', '#FFFFFF'],
+    `1 Mohamed El Shenawy GK 76; 16 Mostafa Shobeir GK 72; 2 Mohamed Hany DF 72; 5 Ramy Rabia DF 72; 6 Yasser Ibrahim DF 72; 13 Ahmed Fatouh DF 72; 4 Hossam Abdelmaguid DF 70; 3 Mohamed Hamdy DF 71; 14 Hamdi Fathi MF 73; 17 Mohanad Lasheen MF 70; 19 Marwan Attia MF 74; 8 Emam Ashour MF 75; 10 Mohamed Salah FW 89; 22 Omar Marmoush FW 82; 7 Trezeguet FW 76; 9 Mostafa Mohamed FW 76; 11 Ahmed Zizo FW 75`),
+  T('CIV', "Ivory Coast", 'CIV', ['#FF8200', null, '#FFFFFF', '#009A44'], ['#FFFFFF', null, '#009A44', '#FFFFFF'],
+    `1 Yahia Fofana GK 75; 23 Alban Lafont GK 74; 21 Evan Ndicka DF 82; 7 Odilon Kossounou DF 79; 17 Guéla Doué DF 75; 3 Ghislain Konan DF 74; 2 Ousmane Diomande DF 80; 5 Wilfried Singo DF 79; 8 Franck Kessié MF 81; 4 Seko Fofana MF 78; 18 Ibrahim Sangaré MF 76; 6 Jean Michaël Seri MF 72; 9 Sébastien Haller FW 74; 19 Nicolas Pépé FW 77; 15 Amad Diallo FW 80; 11 Simon Adingra FW 77; 14 Evann Guessand FW 77`),
+  T('GHA', "Ghana", 'GHA', ['#FFFFFF', null, '#FFFFFF', '#FFFFFF'], ['#CE1126', null, '#FCD116', '#006B3F'],
+    `1 Lawrence Ati-Zigi GK 72; 16 Benjamin Asare GK 68; 4 Mohammed Salisu DF 78; 18 Alexander Djiku DF 76; 2 Alidu Seidu DF 74; 14 Gideon Mensah DF 72; 23 Jerome Opoku DF 71; 3 Abdul Mumin DF 73; 5 Thomas Partey MF 80; 10 Mohammed Kudus MF 82; 21 Salis Abdul Samed MF 74; 8 Elisha Owusu MF 72; 11 Antoine Semenyo FW 82; 9 Jordan Ayew FW 73; 19 Iñaki Williams FW 79; 7 Kamaldeen Sulemana FW 74; 17 Ernest Nuamah FW 74`),
+  T('ALG', "Algeria", 'ALG', ['#FFFFFF', null, '#FFFFFF', '#FFFFFF'], ['#006233', null, '#006233', '#006233'],
+    `23 Luca Zidane GK 72; 1 Alexis Guendouz GK 70; 2 Aïssa Mandi DF 74; 15 Rayan Aït-Nouri DF 80; 5 Ramy Bensebaini DF 77; 4 Mohamed Amine Tougai DF 71; 20 Youcef Atal DF 73; 17 Rafik Belghali DF 71; 8 Houssem Aouar MF 76; 22 Ismaël Bennacer MF 80; 6 Nabil Bentaleb MF 74; 14 Hicham Boudaoui MF 75; 7 Riyad Mahrez FW 81; 9 Baghdad Bounedjah FW 73; 18 Mohamed Amoura FW 79; 11 Amine Gouiri FW 80; 10 Saïd Benrahma FW 76`),
+  T('KOR', "South Korea", 'KOR', ['#CD2E3A', null, '#CD2E3A', '#CD2E3A'], ['#FFFFFF', null, '#1B1B1B', '#FFFFFF'],
+    `21 Jo Hyeon-woo GK 75; 1 Kim Seung-gyu GK 72; 4 Kim Min-jae DF 83; 19 Kim Young-gwon DF 72; 15 Kim Moon-hwan DF 70; 3 Lee Myung-jae DF 70; 2 Seol Young-woo DF 74; 5 Cho Yu-min DF 70; 6 Hwang In-beom MF 79; 18 Lee Kang-in MF 79; 8 Paik Seung-ho MF 74; 10 Lee Jae-sung MF 77; 7 Son Heung-min FW 85; 11 Hwang Hee-chan FW 75; 9 Cho Gue-sung FW 73; 16 Oh Hyeon-gyu FW 76; 17 Bae Jun-ho FW 73`),
+  T('AUS', "Australia", 'AUS', ['#FFCD00', null, '#00843D', '#FFCD00'], ['#00843D', null, '#00843D', '#00843D'],
+    `1 Mathew Ryan GK 76; 12 Joe Gauci GK 68; 19 Harry Souttar DF 74; 4 Kye Rowles DF 70; 2 Lewis Miller DF 68; 5 Jordan Bos DF 73; 3 Alessandro Circati DF 73; 21 Cameron Burgess DF 71; 22 Jackson Irvine MF 74; 8 Connor Metcalfe MF 71; 13 Aiden O'Neill MF 70; 14 Riley McGree MF 73; 7 Mathew Leckie FW 70; 9 Mitchell Duke FW 69; 17 Nestory Irankunda FW 72; 23 Craig Goodwin FW 71; 11 Mohamed Touré FW 71`),
+  T('ECU', "Ecuador", 'ECU', ['#FFD100', null, '#0033A0', '#CE1126'], ['#0033A0', null, '#0033A0', '#0033A0'],
+    `1 Hernán Galíndez GK 75; 12 Moisés Ramírez GK 70; 6 Willian Pacho DF 84; 3 Piero Hincapié DF 81; 4 Joel Ordóñez DF 78; 17 Angelo Preciado DF 74; 7 Pervis Estupiñán DF 78; 2 Félix Torres DF 74; 23 Moisés Caicedo MF 87; 8 Carlos Gruezo MF 72; 15 Pedro Vite MF 73; 10 Kendry Páez MF 75; 21 Alan Franco MF 74; 13 Enner Valencia FW 77; 19 Gonzalo Plata FW 76; 11 Kevin Rodríguez FW 72; 9 John Yeboah FW 73`),
+  T('CAN', "Canada", 'CAN', ['#D80621', null, '#D80621', '#D80621'], ['#FFFFFF', null, '#FFFFFF', '#FFFFFF'],
+    `1 Dayne St. Clair GK 74; 16 Maxime Crépeau GK 73; 15 Moïse Bombito DF 76; 19 Alphonso Davies DF 82; 2 Alistair Johnston DF 76; 13 Derek Cornelius DF 73; 22 Richie Laryea DF 71; 4 Luc de Fougerolles DF 70; 7 Stephen Eustáquio MF 76; 8 Ismaël Koné MF 75; 14 Mathieu Choinière MF 71; 21 Jonathan Osorio MF 70; 10 Jonathan David FW 82; 9 Cyle Larin FW 73; 11 Tajon Buchanan FW 74; 17 Jacob Shaffelburg FW 72; 20 Tani Oluwaseyi FW 73`),
+  T('UKR', "Ukraine", 'UKR', ['#FFD700', null, '#FFD700', '#FFD700'], ['#0057B7', null, '#0057B7', '#0057B7'],
+    `12 Anatoliy Trubin GK 82; 1 Andriy Lunin GK 79; 13 Illia Zabarnyi DF 80; 22 Mykola Matviyenko DF 76; 2 Yukhym Konoplia DF 74; 16 Vitalii Mykolenko DF 77; 3 Valeriy Bondar DF 72; 17 Oleksandr Zinchenko DF 77; 10 Mykhailo Mudryk MF 75; 8 Ruslan Malinovskyi MF 75; 6 Ivan Kalyuzhnyi MF 72; 5 Georgiy Sudakov MF 80; 14 Mykola Shaparenko MF 74; 9 Artem Dovbyk FW 82; 7 Viktor Tsygankov FW 80; 11 Vladyslav Vanat FW 77; 15 Oleksandr Zubkov FW 76`),
 ];
 
 const PL_IN_CL = ['ARS', 'CHE', 'LIV', 'MCI'];
@@ -274,28 +320,51 @@ export function stars(t) {
 
 // Formations: slots as [lateral -1..1 (left..right), depth 0..1 (own goal..opponent goal), role].
 export const FORMATIONS = {
-  '4-3-3': [[0, 0, 'GK'], [-0.8, 0.22, 'DF'], [-0.28, 0.17, 'DF'], [0.28, 0.17, 'DF'], [0.8, 0.22, 'DF'],
-    [-0.45, 0.45, 'MF'], [0, 0.38, 'MF'], [0.45, 0.45, 'MF'], [-0.75, 0.74, 'FW'], [0, 0.8, 'FW'], [0.75, 0.74, 'FW']],
-  '4-4-2': [[0, 0, 'GK'], [-0.8, 0.22, 'DF'], [-0.28, 0.17, 'DF'], [0.28, 0.17, 'DF'], [0.8, 0.22, 'DF'],
-    [-0.78, 0.48, 'MF'], [-0.26, 0.43, 'MF'], [0.26, 0.43, 'MF'], [0.78, 0.48, 'MF'], [-0.25, 0.78, 'FW'], [0.25, 0.78, 'FW']],
-  '4-2-3-1': [[0, 0, 'GK'], [-0.8, 0.22, 'DF'], [-0.28, 0.17, 'DF'], [0.28, 0.17, 'DF'], [0.8, 0.22, 'DF'],
-    [-0.3, 0.38, 'MF'], [0.3, 0.38, 'MF'], [-0.72, 0.62, 'MF'], [0, 0.6, 'MF'], [0.72, 0.62, 'MF'], [0, 0.82, 'FW']],
-  '3-5-2': [[0, 0, 'GK'], [-0.5, 0.18, 'DF'], [0, 0.15, 'DF'], [0.5, 0.18, 'DF'],
-    [-0.85, 0.48, 'MF'], [-0.35, 0.42, 'MF'], [0, 0.36, 'MF'], [0.35, 0.42, 'MF'], [0.85, 0.48, 'MF'], [-0.25, 0.78, 'FW'], [0.25, 0.78, 'FW']],
+  '4-3-3': [[0, 0, 'GK'], [-0.8, 0.22, 'DF', 'LB'], [-0.28, 0.17, 'DF', 'CB'], [0.28, 0.17, 'DF', 'CB'], [0.8, 0.22, 'DF', 'RB'],
+    [-0.45, 0.45, 'MF', 'CM'], [0, 0.38, 'MF', 'DM'], [0.45, 0.45, 'MF', 'CM'], [-0.75, 0.74, 'FW', 'LW'], [0, 0.8, 'FW', 'CF'], [0.75, 0.74, 'FW', 'RW']],
+  '4-2-1-3': [[0, 0, 'GK'], [-0.8, 0.22, 'DF', 'LB'], [-0.28, 0.17, 'DF', 'CB'], [0.28, 0.17, 'DF', 'CB'], [0.8, 0.22, 'DF', 'RB'],
+    [-0.36, 0.4, 'MF', 'CM'], [0.36, 0.4, 'MF', 'DM'], [0, 0.6, 'MF', 'AM'], [-0.75, 0.75, 'FW', 'LW'], [0, 0.82, 'FW', 'CF'], [0.75, 0.75, 'FW', 'RW']],
+  '4-4-2': [[0, 0, 'GK'], [-0.8, 0.22, 'DF', 'LB'], [-0.28, 0.17, 'DF', 'CB'], [0.28, 0.17, 'DF', 'CB'], [0.8, 0.22, 'DF', 'RB'],
+    [-0.78, 0.48, 'MF', 'LM'], [-0.26, 0.43, 'MF', 'CM'], [0.26, 0.43, 'MF', 'CM'], [0.78, 0.48, 'MF', 'RM'], [-0.3, 0.78, 'FW', 'CF'], [0.3, 0.78, 'FW', 'CF']],
+  '4-2-3-1': [[0, 0, 'GK'], [-0.8, 0.22, 'DF', 'LB'], [-0.28, 0.17, 'DF', 'CB'], [0.28, 0.17, 'DF', 'CB'], [0.8, 0.22, 'DF', 'RB'],
+    [-0.3, 0.38, 'MF', 'DM'], [0.3, 0.38, 'MF', 'DM'], [-0.72, 0.62, 'MF', 'LM'], [0, 0.6, 'MF', 'AM'], [0.72, 0.62, 'MF', 'RM'], [0, 0.82, 'FW', 'CF']],
+  '3-5-2': [[0, 0, 'GK'], [-0.5, 0.18, 'DF', 'CB'], [0, 0.15, 'DF', 'CB'], [0.5, 0.18, 'DF', 'CB'],
+    [-0.85, 0.48, 'MF', 'LM'], [-0.35, 0.42, 'MF', 'CM'], [0, 0.36, 'MF', 'DM'], [0.35, 0.42, 'MF', 'CM'], [0.85, 0.48, 'MF', 'RM'], [-0.3, 0.78, 'FW', 'CF'], [0.3, 0.78, 'FW', 'CF']],
+};
+
+// Squads only record GK/DF/MF/FW. These are the preferred positions of better-known wide players and strikers.
+const NATURAL = {};
+for (const [where, names] of Object.entries({
+  LB: 'Andrew Robertson|Milos Kerkez|Marc Cucurella|Nuno Mendes|Alphonso Davies|Álvaro Carreras|Fran García|Alejandro Balde|Federico Dimarco|David Raum|Lucas Digne|Riccardo Calafiori|Myles Lewis-Skelly|Destiny Udogie|Lewis Hall|Antonee Robinson|Théo Hernandez|Nicolás Tagliafico|Rayan Aït-Nouri|Nico O\'Reilly|Patrick Dorgu|Pervis Estupiñán|Douglas Santos|Maximilian Mittelstädt',
+  RB: 'Trent Alexander-Arnold|Dani Carvajal|Achraf Hakimi|Jules Koundé|Reece James|Jeremie Frimpong|Conor Bradley|Jurriën Timber|Pedro Porro|Kyle Walker|Kieran Trippier|Tino Livramento|Malo Gusto|Matheus Nunes|Denzel Dumfries|Giovanni Di Lorenzo|Diogo Dalot|Ben White|Nahuel Molina|João Cancelo|Wesley|Daniel Muñoz|Matty Cash|Josip Stanišić',
+  LW: 'Vinícius Júnior|Rafael Leão|Cody Gakpo|Raphinha|Jérémy Doku|Khvicha Kvaratskhelia|Luis Díaz|Gabriel Martinelli|Anthony Gordon|Kaoru Mitoma|Alejandro Garnacho|Kenan Yıldız|Nico Williams|Christian Pulisic|Bradley Barcola|Son Heung-min|Antonio Nusa',
+  RW: 'Mohamed Salah|Bukayo Saka|Lamine Yamal|Michael Olise|Lionel Messi|Rodrygo|Ousmane Dembélé|Désiré Doué|Pedro Neto|Estêvão|Antoine Semenyo|Savinho|Jarrod Bowen|Bryan Mbeumo|Riyad Mahrez|Takefusa Kubo',
+  CF: 'Erling Haaland|Kylian Mbappé|Harry Kane|Robert Lewandowski|Alexander Isak|Viktor Gyökeres|Julián Álvarez|Lautaro Martínez|Cristiano Ronaldo|Ollie Watkins|João Pedro|Benjamin Šeško|Serhou Guirassy|Victor Osimhen|Darwin Núñez|Jonathan David|Romelu Lukaku|Aleksandar Mitrović|Artem Dovbyk|Chris Wood|Nick Woltemade|Santiago Giménez',
+})) for (const n of names.split('|')) NATURAL[n] = where;
+const fit = (p, pos) => {
+  const n = NATURAL[p.name];
+  if (!n) return pos === 'LB' || pos === 'RB' ? -1 : 0;
+  if (n === pos) return 9;
+  // the other flank is a last-resort fit for a wide player
+  return (n[1] === 'W' && (pos === 'LW' || pos === 'RW')) || (n[1] === 'B' && (pos === 'LB' || pos === 'RB')) ? 0 : -6;
 };
 
 /** Pick the best XI for a formation. Returns { formation, xi: [squad indices in slot order] }. */
 export function defaultLineup(t, formation = '4-3-3') {
   const slots = FORMATIONS[formation];
   const used = new Set(), xi = [];
-  const pick = (role) => {
+  const pick = (role, pos) => {
     let best = -1;
-    t.squad.forEach((p, i) => { if (!used.has(i) && p.pos === role && (best < 0 || p.r > t.squad[best].r)) best = i; });
+    t.squad.forEach((p, i) => { if (!used.has(i) && p.pos === role && (best < 0 || p.r + fit(p, pos) > t.squad[best].r + fit(t.squad[best], pos))) best = i; });
     if (best < 0) t.squad.forEach((p, i) => { if (!used.has(i) && p.pos !== 'GK' && (best < 0 || p.r > t.squad[best].r)) best = i; });
     used.add(best);
     return best;
   };
-  for (const s of slots) xi.push(pick(s[2]));
+  // strikers and wide positions choose first, so the specialists land in them
+  const first = ['GK', 'CF', 'LW', 'RW', 'CB', 'LB', 'RB'];
+  const rank = (s) => { const i = first.indexOf(s[3] || s[2]); return i < 0 ? first.length : i; };
+  slots.map((s, i) => i).sort((a, b) => rank(slots[a]) - rank(slots[b]))
+    .forEach((i) => { xi[i] = pick(slots[i][2], slots[i][3]); });
   return { formation, xi };
 }
 

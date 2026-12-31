@@ -3,6 +3,7 @@ import { initAudio, setSound, sfx } from './audio.js';
 import { KEEPER_SKILL } from './world.js';
 import { TEAMS, PracticeMode, TargetMode, RoundsMode, Cup, ShootoutMode, ROUND_NAMES } from './modes.js';
 import { MatchScreen } from './match/mode.js';
+import { renderTeamScreen } from './teamscreen.js';
 import {
   initProfiles, listProfiles, activeProfile, profileData, saveProfilePart, createProfile, switchProfile,
   renameProfile, deleteProfile, resetProfile, exportCode, importCode, DEFAULT_STATS,
@@ -18,7 +19,7 @@ function load(key, def) {
 }
 function save(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* private mode */ } }
 
-const settings = load('jjf.settings', { sound: true, vibrate: true, seenHowto: false, matchView: '3d', commentary: true });
+const settings = load('jjf.settings', { sound: true, vibrate: true, seenHowto: false, matchView: '3d', matchControls: 'buttons', commentary: true });
 // Records and progress belong to the active player profile (see storage.js).
 initProfiles();
 const saved = profileData();
@@ -116,19 +117,19 @@ document.addEventListener('click', (e) => {
 });
 
 // chip groups
-const choice = { pos: 'penalty', keeper: 'medium', cupDiff: 'medium', matchDiff: 'easy', matchLen: '120', matchView: settings.matchView };
+const choice = { pos: 'penalty', keeper: 'medium', cupDiff: 'medium', matchDiff: 'easy', matchLen: '120', matchView: settings.matchView, matchControls: settings.matchControls };
 document.querySelectorAll('.chips').forEach((grp) => {
   grp.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     grp.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
     choice[grp.dataset.group] = b.dataset.v;
-    if (grp.dataset.group === 'matchView') { settings.matchView = b.dataset.v; save('jjf.settings', settings); }
+    if (grp.dataset.group === 'matchView' || grp.dataset.group === 'matchControls') { settings[grp.dataset.group] = b.dataset.v; save('jjf.settings', settings); }
     sfx('click');
   });
 });
 
 // the 2D/3D choice is remembered on this device
-document.querySelectorAll('[data-group=matchView] button').forEach((x) => x.classList.toggle('on', x.dataset.v === settings.matchView));
+for (const g of ['matchView', 'matchControls']) document.querySelectorAll(`[data-group=${g}] button`).forEach((x) => x.classList.toggle('on', x.dataset.v === settings[g]));
 
 // ---------------- modes ----------------
 let restart = null;
@@ -328,7 +329,7 @@ function validComp(c) {
   if (!c.lineup || !FORMATIONS[c.lineup.formation] || !Array.isArray(c.lineup.xi) || c.lineup.xi.length !== 11) return false;
   if (!Array.isArray(c.results) || typeof c.scorers !== 'object') return false;
   if (c.kind === 'league') return Array.isArray(c.rounds) && Array.isArray(c.table);
-  if (c.kind === 'cup') return Array.isArray(c.groups) && c.groups.length === 4;
+  if (c.kind === 'cup') return Array.isArray(c.groups) && (c.groups.length === 4 || c.groups.length === 8);
   return false;
 }
 let pensActive = false;
@@ -377,70 +378,14 @@ function pickTeam({ title, sub = '', pool = null, tabs = false, exclude = null, 
   $('teamPick').scrollTop = 0;
 }
 
-// ---------------- line-up editor ----------------
-/** Re-seat the chosen XI into a new formation, putting players in their natural positions where possible. */
-function refit(team, xi, formation) {
-  const pool = [...xi], out = [];
-  for (const s of FORMATIONS[formation]) {
-    let bi = -1;
-    pool.forEach((si, k) => { if (team.squad[si].pos === s[2] && (bi < 0 || team.squad[si].r > team.squad[pool[bi]].r)) bi = k; });
-    if (bi < 0) pool.forEach((si, k) => { if ((s[2] === 'GK') === (team.squad[si].pos === 'GK') && bi < 0) bi = k; });
-    if (bi < 0) bi = 0;
-    out.push(pool.splice(bi, 1)[0]);
-  }
-  return out;
-}
-
+// ---------------- team selection ----------------
 function openLineup(teamId, lineup, doneLabel, onDone) {
-  const team = teamById(teamId);
-  let sel = null;
-  $('lineupTitle').textContent = team.name;
-  $('lineupDone').textContent = doneLabel;
-  const row = (si, role, kind, i) => {
-    const p = team.squad[si];
-    const warn = role && role !== p.pos ? `<span class="warn">(${p.pos})</span>` : '';
-    const isSel = sel && sel.kind === kind && sel.i === i;
-    return `<button class="sq-row ${isSel ? 'sel' : ''}" data-kind="${kind}" data-i="${i}">
-      <span class="pos ${role || p.pos}">${role || p.pos}</span><span class="num">${p.num}</span>
-      <span class="nm">${esc(p.name)}${warn}</span><span class="rt">${p.r}</span></button>`;
-  };
-  const render = () => {
-    $('formChips').innerHTML = Object.keys(FORMATIONS).map((f) => `<button data-v="${f}" class="${f === lineup.formation ? 'on' : ''}">${f}</button>`).join('');
-    const slots = FORMATIONS[lineup.formation];
-    $('xiList').innerHTML = lineup.xi.map((si, i) => row(si, slots[i][2], 'xi', i)).join('');
-    const bench = team.squad.map((_, i) => i).filter((i) => !lineup.xi.includes(i));
-    $('benchList').innerHTML = bench.map((si) => row(si, null, 'bench', si)).join('');
-  };
-  $('formChips').onclick = (e) => {
-    const b = e.target.closest('button'); if (!b) return;
-    sfx('click');
-    lineup.formation = b.dataset.v;
-    lineup.xi = refit(team, lineup.xi, lineup.formation);
-    sel = null; render();
-  };
-  const onRow = (e) => {
-    const b = e.target.closest('.sq-row'); if (!b) return;
-    sfx('click');
-    const cur = { kind: b.dataset.kind, i: +b.dataset.i };
-    if (!sel || (sel.kind === 'bench' && cur.kind === 'bench')) { sel = (sel && sel.i === cur.i && sel.kind === cur.kind) ? null : cur; render(); return; }
-    if (sel.kind === cur.kind && sel.i === cur.i) { sel = null; render(); return; }
-    if (sel.kind === 'xi' && cur.kind === 'xi') { [lineup.xi[sel.i], lineup.xi[cur.i]] = [lineup.xi[cur.i], lineup.xi[sel.i]]; }
-    else {
-      const xiPos = sel.kind === 'xi' ? sel.i : cur.i;
-      const benchIdx = sel.kind === 'bench' ? sel.i : cur.i;
-      lineup.xi[xiPos] = benchIdx;
-    }
-    sel = null; render();
-  };
-  $('xiList').onclick = onRow; $('benchList').onclick = onRow;
-  $('lineupDone').onclick = () => { sfx('click'); onDone(); };
-  render();
+  renderTeamScreen(teamById(teamId), lineup, { doneLabel, onDone, click: () => sfx('click') });
   show('lineup');
-  $('lineup').scrollTop = 0;
 }
 
 // ---------------- starting matches ----------------
-const OPP_FORMATIONS = ['4-3-3', '4-3-3', '4-4-2', '4-2-3-1'];
+const OPP_FORMATIONS = ['4-3-3', '4-2-1-3', '4-4-2', '4-2-3-1'];
 
 function launchMatch({ user, opp, lineup, userHome, difficulty, halfSeconds, onEnd, onQuit }) {
   const kits = userHome ? matchKits(user, opp) : matchKits(opp, user).reverse();
@@ -450,7 +395,7 @@ function launchMatch({ user, opp, lineup, userHome, difficulty, halfSeconds, onE
   enterMatchView();
   matchScreen.start({
     home: user, away: opp, homeXI: lineup.xi, awayXI: ol.xi, homeFormation: lineup.formation, awayFormation: of,
-    kits, difficulty, halfSeconds, settings, view: settings.matchView,
+    kits, difficulty, halfSeconds, settings, view: settings.matchView, controls: settings.matchControls,
     onEnd: (r) => { leaveMatchView(); onEnd(r); },
     onQuit: () => { leaveMatchView(); onQuit(); },
   });
@@ -588,7 +533,7 @@ function hubTables() {
   if (comp.kind === 'league') return `<div class="section-h">Table</div>` + tableHTML(sortTable(comp.table), 4);
   let h = '';
   if (comp.ko) {
-    const names = { QF: 'Quarter-finals', SF: 'Semi-finals', F: 'Final' };
+    const names = { R16: 'Round of 16', QF: 'Quarter-finals', SF: 'Semi-finals', F: 'Final' };
     for (const r of [...comp.ko.history].reverse()) {
       h += `<div class="section-h">${names[r.stage]}</div>`;
       for (const t of r.ties) {

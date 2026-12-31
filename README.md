@@ -7,7 +7,7 @@ No build step and no dependencies: plain HTML, CSS and JavaScript modules drawin
 
 | Mode | What you do |
 | --- | --- |
-| **Play Match** | Full 11-a-side matches in **3D** (camera behind your team in portrait, TV-style side camera in landscape) or **2D** from above; choose on the Play Match screen. Play a **Friendly** between any two teams, a whole **Premier League** season (20 clubs, 19 matchdays, league table), the **Champions League** (16 clubs: groups, then quarter-finals, semis and final) or the **World Cup** (16 nations). Pick your line-up and formation before each match. Knockout draws go to a penalty shoot-out you take yourself. You can also simulate a match instead of playing it. |
+| **Play Match** | Full 11-a-side matches in **3D** (side-on TV camera, or from behind your team) or **2D** from above; choose on the Play Match screen. Play a **Friendly** between any two teams, a whole **Premier League** season (20 clubs, 19 matchdays, league table), the **Champions League** (16 clubs: groups, then quarter-finals, semis and final) or the **World Cup** (32 of 39 nations). Pick your team on a pitch of player cards, with substitutes and formations, before each match. Knockout draws go to a penalty shoot-out you take yourself. You can also simulate a match instead of playing it. |
 | **Practice** | Shoot freely from the penalty spot, the edge of the box or a free-kick position with a wall. Choose no keeper or an Easy, Medium or Hard keeper. |
 | **Penalty Cup** | Pick a nation and win a quarter-final, semi-final and final, each decided by a penalty shoot-out. You take your team's penalties and also play in goal for the other side's kicks. Difficulty: Amateur, Pro or World Class. |
 | **Target Challenge** | 60 seconds to hit as many targets as you can. Hitting targets in a row builds a combo, and each target hit adds 2 seconds. |
@@ -29,7 +29,13 @@ Squads use real player names from the 2025-26 season as best known. Transfers wi
 
 ## Controls
 
-**In a match**
+**In a match: joystick and buttons** (default; turn the phone sideways for the best view)
+- **Left thumb:** joystick to move and aim.
+- **PASS** / **THROUGH** (into the space ahead of a runner) / **SHOOT** (hold for power) / **SPRINT** (hold; double-tap for a skill burst).
+- **Without the ball** the buttons become **SWITCH**, **PRESS**, **TACKLE** and **SPRINT**.
+- Keyboard: arrows or WASD, J pass, K through, L shoot, Shift sprint.
+
+**In a match: tap and swipe** (choose under Controls on the Play Match screen)
 - **Pass:** tap a team-mate. Tap open space to play the ball into it for the nearest team-mate.
 - **Shoot:** swipe towards the goal. A faster swipe is a harder shot. Swiping away from goal hoofs the ball upfield.
 - **Run:** hold your finger on the pitch; your player (yellow ring) runs towards it. If you let go, they keep dribbling towards goal on their own.
@@ -76,6 +82,9 @@ js/storage.js         player profiles saved in localStorage, save codes
 js/match/teams.js     clubs, national teams, squads, formations, kits
 js/match/engine.js    11-a-side simulation: player AI, passing, tackling, keepers, set pieces
 js/match/render.js    top-down (2D) match renderer
+js/match/controls.js  joystick and action buttons
+js/match/looks.js     generic player appearances
+js/teamscreen.js      team selection screen
 js/match/models3d.js  procedural 3D footballers (faces, hair, kit)
 js/match/cutscene.js  goal celebrations and replays
 js/match/commentary.js  plays and subtitles match commentary

@@ -7,7 +7,7 @@ export const COMPETITIONS = {
   wc: { name: 'World Cup', icon: '🌍', kind: 'cup', pool: () => NATIONS },
 };
 
-const KO_NAMES = { QF: 'Quarter-final', SF: 'Semi-final', F: 'Final' };
+const KO_NAMES = { R16: 'Round of 16', QF: 'Quarter-final', SF: 'Semi-final', F: 'Final' };
 
 const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
@@ -68,8 +68,9 @@ export function newCompetition(key, userId, difficulty) {
     c.table = ids.map(newRow);
   } else {
     const others = shuffle(ids.filter((i) => i !== userId));
-    const all = [userId, ...others];
-    c.groups = [0, 1, 2, 3].map((g) => ({ name: 'ABCD'[g], ids: all.slice(g * 4, g * 4 + 4), table: all.slice(g * 4, g * 4 + 4).map(newRow) }));
+    const count = key === 'wc' ? 8 : 4;                 // the World Cup has 32 nations
+    const all = [userId, ...others].slice(0, count * 4);
+    c.groups = Array.from({ length: count }, (_, g) => ({ name: 'ABCDEFGH'[g], ids: all.slice(g * 4, g * 4 + 4), table: all.slice(g * 4, g * 4 + 4).map(newRow) }));
     c.groups.forEach((g) => { g.rounds = roundRobin(g.ids); });
     c.stage = 'groups'; c.round = 0;
   }
@@ -124,7 +125,11 @@ export function recordResult(c, ug, og, scorers = [], pens = null, penScore = ''
     if (c.round >= 3) {
       const q = c.groups.map((g) => sortTable(g.table).map((r) => r.id));
       c.stage = 'ko';
-      c.ko = { stage: 'QF', ties: [[q[0][0], q[1][1]], [q[1][0], q[0][1]], [q[2][0], q[3][1]], [q[3][0], q[2][1]]], history: [] };
+      // winners meet the runners-up of the neighbouring group
+      const ties = [];
+      for (let g = 0; g < q.length; g += 2) ties.push([q[g][0], q[g + 1][1]]);
+      for (let g = 0; g < q.length; g += 2) ties.push([q[g + 1][0], q[g][1]]);
+      c.ko = { stage: q.length === 8 ? 'R16' : 'QF', ties, history: [] };
       if (!c.ko.ties.some((t) => t.includes(c.user))) { c.out = true; c.outAt = 'the group stage'; finishWithoutUser(c); }
     }
     return;
@@ -153,7 +158,7 @@ export function recordResult(c, ug, og, scorers = [], pens = null, penScore = ''
 
 function advanceKO(c, winners) {
   if (c.ko.stage === 'F') { c.done = true; c.champion = winners[0]; return; }
-  c.ko.stage = c.ko.stage === 'QF' ? 'SF' : 'F';
+  c.ko.stage = { R16: 'QF', QF: 'SF', SF: 'F' }[c.ko.stage];
   c.ko.ties = [];
   for (let i = 0; i < winners.length; i += 2) c.ko.ties.push([winners[i], winners[i + 1]]);
 }
