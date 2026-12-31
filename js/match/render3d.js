@@ -294,11 +294,21 @@ export class Match3DRenderer {
   }
 
   follow(m, dt, snap = false) {
-    const fov = this.landscape ? 27 : 58;
+    const side = this.camMode !== 'behind';
+    const fov = side ? (this.landscape ? 30 : 60) : (this.landscape ? 27 : 58);
     if (this.camera.fov !== fov) { this.camera.fov = fov; this.camera.updateProjectionMatrix(); }
     const b = m.ball;
     let pos, look;
-    if (!this.landscape) {
+    if (side) {
+      // side-on TV camera: your team attacks to the right
+      const bz = clamp(b.y + b.vy * 0.25, -HL + 11, HL - 11);
+      const bx = clamp(b.x, -HW, HW) * 0.75;
+      // squarer screens (tablets) sit further back so the same stretch of pitch is visible
+      const k0 = Math.min(1.4, Math.max(1, 2.1 / this.camera.aspect));
+      const [away, up] = this.landscape ? [31 * k0, 18.5 * k0] : [42, 30];
+      look = [bx, 0, bz];
+      pos = [bx + away, up, bz];
+    } else if (!this.landscape) {
       // behind your team, attacking into the screen
       const by = clamp(b.y + b.vy * 0.2, -HL + 12, HL - 4);
       const bx = clamp(b.x, -HW + 4, HW - 4);
@@ -577,7 +587,7 @@ export class Match3DRenderer {
         g.stroke();
       }
     }
-    this.radar(g, m);
+    this.radar(g, m, ui.miniTop);
   }
 
   label(g, p, dim) {
@@ -592,8 +602,8 @@ export class Match3DRenderer {
     g.fillText(name, s.x, s.y - 8);
   }
 
-  radar(g, m) {
-    const w = 62, h = 96, x0 = this.W - w - 10, y0 = this.H - h - 12;
+  radar(g, m, top) {
+    const w = 62, h = 96, x0 = top ? 12 : this.W - w - 10, y0 = top ? 62 : this.H - h - 12;
     g.fillStyle = 'rgba(0,0,0,0.45)'; g.fillRect(x0 - 3, y0 - 3, w + 6, h + 6);
     g.strokeStyle = 'rgba(255,255,255,0.5)'; g.lineWidth = 1;
     g.strokeRect(x0, y0, w, h);

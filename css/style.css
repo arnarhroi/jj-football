@@ -331,3 +331,93 @@ canvas#matchCanvas.overlay { background: transparent; }
   .caption { left: 12px; right: 100px; max-width: 520px; }
   #matchHud.cinema .caption { bottom: calc(7vh + 6px); margin: 0 auto; }
 }
+
+/* ---------------- joystick and action buttons ---------------- */
+#pad { position: absolute; inset: 0; pointer-events: none; }
+#stickZone { position: absolute; left: 0; bottom: 0; width: 42%; height: 58%; pointer-events: auto; touch-action: none; }
+#stickBase {
+  position: absolute; left: calc(84px + env(safe-area-inset-left, 0px)); top: calc(100% - 92px - var(--safe-bottom));
+  width: 128px; height: 128px; margin: -64px 0 0 -64px; border-radius: 50%;
+  background: rgba(8, 20, 12, .32); border: 2px solid rgba(255,255,255,.35); opacity: .75;
+}
+#stickBase.held { opacity: 1; }
+#stickKnob { position: absolute; left: 34px; top: 34px; width: 56px; height: 56px; border-radius: 50%; background: rgba(255,255,255,.88); box-shadow: 0 4px 14px rgba(0,0,0,.4); }
+.act {
+  --c: #fff; --charge: 0; --stamina: 1;
+  position: absolute; width: 74px; height: 74px; border-radius: 50%; padding: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  background: rgba(8, 18, 14, .55); border: 3px solid var(--c); color: #fff;
+  pointer-events: auto; touch-action: none; -webkit-touch-callout: none;
+}
+.act svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.act span { font-size: 9px; font-weight: 900; letter-spacing: .4px; line-height: 1; text-align: center; }
+.act.down { transform: scale(.93); background: rgba(255,255,255,.28); }
+.act::after { content: ''; position: absolute; inset: -9px; border-radius: 50%; pointer-events: none; }
+.act.shoot { --c: #ff5a5f; right: calc(14px + env(safe-area-inset-right, 0px)); bottom: calc(118px + var(--safe-bottom)); }
+.act.through { --c: #ffd23f; right: calc(98px + env(safe-area-inset-right, 0px)); bottom: calc(88px + var(--safe-bottom)); }
+.act.pass { --c: #2ee59d; right: calc(104px + env(safe-area-inset-right, 0px)); bottom: calc(8px + var(--safe-bottom)); }
+.act.sprint { --c: #35b7ff; width: 86px; height: 86px; right: calc(10px + env(safe-area-inset-right, 0px)); bottom: calc(18px + var(--safe-bottom)); }
+.act.shoot::after { background: conic-gradient(#ffdf4d calc(var(--charge) * 1turn), transparent 0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 0); mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 0); }
+.act.sprint::after { background: conic-gradient(rgba(53,183,255,.9) calc(var(--stamina) * 1turn), transparent 0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 0); mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 0); }
+@media (min-width: 900px) and (min-height: 600px) { /* tablets: everything bigger */
+  .act { width: 100px; height: 100px; } .act svg { width: 46px; height: 46px; } .act span { font-size: 12px; }
+  .act.shoot { right: calc(20px + env(safe-area-inset-right, 0px)); bottom: calc(164px + var(--safe-bottom)); }
+  .act.through { right: calc(136px + env(safe-area-inset-right, 0px)); bottom: calc(124px + var(--safe-bottom)); }
+  .act.pass { right: calc(146px + env(safe-area-inset-right, 0px)); bottom: calc(14px + var(--safe-bottom)); }
+  .act.sprint { width: 118px; height: 118px; right: calc(14px + env(safe-area-inset-right, 0px)); bottom: calc(26px + var(--safe-bottom)); }
+  #stickBase { left: calc(120px + env(safe-area-inset-left, 0px)); top: calc(100% - 132px - var(--safe-bottom)); }
+}
+/* with buttons on screen, text moves to the top */
+#matchHud.padded:not(.cinema) .caption { bottom: auto; top: calc(62px + var(--safe-top)); left: 84px; right: 12px; margin: 0 auto; max-width: 440px; }
+#matchHud.padded:not(.cinema) .hint { bottom: auto; top: calc(122px + var(--safe-top)); left: calc(50% + 36px); max-width: calc(100% - 96px); width: max-content; }
+
+/* ---------------- team selection ---------------- */
+.screen.team-screen {
+  display: grid; grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 8px;
+  padding: calc(8px + var(--safe-top)) 8px calc(8px + var(--safe-bottom)); justify-items: stretch; align-items: stretch;
+  background: linear-gradient(180deg, #0a1330, #070d1f 60%, #0c2a18);
+}
+.team-screen > * { max-width: none; min-width: 0; min-height: 0; }
+.ts-info { display: flex; align-items: center; gap: 8px; }
+.ts-info .badge { width: 40px; height: 46px; display: block; }
+.ts-title { flex: 1; min-width: 0; }
+.ts-title h2 { font-size: 18px; text-align: left; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ts-ovr { font-size: 12px; color: var(--muted); font-weight: 800; } .ts-ovr b { font-size: 16px; color: var(--accent); }
+.ts-btn { padding: 9px 12px; border-radius: 10px; background: rgba(126,120,230,.45); border: 1px solid var(--line); font-weight: 900; font-size: 14px; white-space: nowrap; }
+.ts-pitch {
+  container-type: size; position: relative; border-radius: 12px; overflow: hidden;
+  background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.05));
+  border: 1px solid var(--line);
+}
+.ts-pitch::before { content: ''; position: absolute; left: 50%; top: 50%; width: 34%; aspect-ratio: 1; transform: translate(-50%,-50%); border: 1px solid rgba(255,255,255,.22); border-radius: 50%; }
+.ts-pitch::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid rgba(255,255,255,.22); }
+.ts-pitch .cards { position: absolute; inset: 0; z-index: 1; }
+.pcard {
+  --cw: 62px; position: relative; width: var(--cw); height: calc(var(--cw) * 1.22); padding: 0; flex: none;
+  border-radius: 7px 7px 14px 14px; overflow: hidden; color: #1b1300; border: 2px solid rgba(0,0,0,.35);
+}
+.ts-pitch .pcard { --cw: min(18.5cqw, 14.5cqh, 92px); position: absolute; transform: translate(-50%, -50%); }
+.pcard.gold { background: linear-gradient(160deg, #fff0a8, #e0ac2b 60%, #b9831a); }
+.pcard.silver { background: linear-gradient(160deg, #f4f6fa, #b7bfcc 60%, #8e98aa); }
+.pcard.bronze { background: linear-gradient(160deg, #f1d2b0, #c08552 60%, #94603a); }
+.pcard.sel { outline: 3px solid #2ee59d; outline-offset: 1px; z-index: 3; }
+.pcard svg { position: absolute; left: 12%; right: 0; bottom: 23%; width: 86%; height: 72%; }
+.pcard .ovr { position: absolute; left: 4px; top: 2px; z-index: 1; font-size: calc(var(--cw) * .2); font-weight: 900; line-height: 1.1; }
+.pcard .ovr.off { color: #b3001e; }
+.pcard em { position: absolute; left: 3px; top: calc(var(--cw) * .27); z-index: 1; font-style: normal; font-size: calc(var(--cw) * .14); font-weight: 900; padding: 1px 3px; border-radius: 3px; background: #6b5ad8; color: #fff; }
+.pcard em.GK { background: #d8431f; }
+.pcard > span { position: absolute; left: 0; right: 0; bottom: 0; height: 23%; display: flex; align-items: center; justify-content: center; background: rgba(12,14,24,.86); color: #fff; font-size: calc(var(--cw) * .14); font-weight: 800; white-space: nowrap; overflow: hidden; padding: 0 2px; }
+.ts-subs h3 { margin: 0 0 4px; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+#tsBench { display: flex; gap: 6px; overflow-x: auto; padding: 3px 2px 6px; }
+#tsBench .pcard { --cw: 58px; }
+.team-screen #lineupDone { min-height: 46px; }
+@media (orientation: landscape) {
+  .screen.team-screen { grid-template-columns: minmax(150px, 22%) 1fr minmax(148px, 20%); grid-template-rows: minmax(0, 1fr) auto; padding-left: calc(8px + env(safe-area-inset-left, 0px)); padding-right: calc(8px + env(safe-area-inset-right, 0px)); }
+  .ts-info { grid-column: 1; grid-row: 1; flex-direction: column; align-items: stretch; justify-content: center; text-align: center; }
+  .ts-info > #tsBadge { align-self: center; }
+  .ts-title { flex: none; } .ts-title h2 { text-align: center; white-space: normal; }
+  .ts-pitch { grid-column: 2; grid-row: 1 / span 2; }
+  .ts-subs { grid-column: 3; grid-row: 1 / span 2; display: flex; flex-direction: column; }
+  #tsBench { display: grid; grid-template-columns: 1fr 1fr; justify-items: center; align-content: start; overflow-y: auto; overflow-x: hidden; flex: 1; min-height: 0; }
+  .team-screen #lineupDone { grid-column: 1; grid-row: 2; }
+}

@@ -5,6 +5,7 @@ import { sfx, crowdLevel } from '../audio.js';
 import { Commentator } from './commentary.js';
 import { Recorder, GoalShow } from './cutscene.js';
 import { calledName } from './lines.js';
+import { Controls } from './controls.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -26,6 +27,18 @@ export class MatchScreen {
     this.cv.addEventListener('pointercancel', () => this.cancel());
     this.com = new Commentator((t) => { $('mCaption').textContent = t; });
     $('mSkip').onclick = () => this.skip();
+    const live = () => this.active && !this.paused && !this.uiState.cinematic;
+    this.pad = new Controls({
+      pass: () => live() && this.m.userPass(),
+      through: (down) => {
+        if (!this.m) return;
+        this.m.input.press = down;                      // when defending: send a second man
+        if (down && live()) this.m.userThrough();
+      },
+      shoot: (power) => live() && this.m.userShoot(power),
+      sprint: (down) => { if (this.m) this.m.input.sprint = down; },
+      skill: () => live() && this.m.userSkill(),
+    });
     $('matchPauseBtn').onclick = () => this.pause(true);
     $('mResume').onclick = () => { sfx('click'); this.pause(false); };
     $('mQuit').onclick = () => { sfx('click'); this.stop(); this.onQuit?.(); };
@@ -51,13 +64,17 @@ export class MatchScreen {
     // must happen before the first await, while still inside the tap that started the match
     this.com.enabled = opts.settings.commentary !== false;
     this.com.voice = !!opts.settings.sound;
-    this.r = (opts.view === '3d' && await this.get3D()) || this.r2d;
+    this.r = (opts.view !== '2d' && await this.get3D()) || this.r2d;
     const is3d = this.r !== this.r2d;
+    if (is3d) this.r.camMode = opts.view === 'behind' ? 'behind' : 'side';
+    this.buttons = opts.controls !== 'touch';
     this.cv3d.classList.toggle('hidden', !is3d);
     this.cv.classList.toggle('overlay', is3d);
     this.settings = opts.settings;
     this.onEnd = opts.onEnd; this.onQuit = opts.onQuit;
-    this.m = new Match({ ...opts, onEvent: (t, d) => this.event(t, d) });
+    this.m = new Match({ ...opts, buttons: this.buttons, onEvent: (t, d) => this.event(t, d) });
+    this.uiState.miniTop = this.buttons;
+    $('matchHud').classList.toggle('padded', this.buttons);
     this.r.resize();
     this.r.follow(this.m, 0, true);
     this.active = true; this.paused = false; this.ended = false;
@@ -91,6 +108,7 @@ export class MatchScreen {
     this.com.stop();
     this.r3d?.calm();
     this.cinema(false);
+    this.pad.show(false);
     this.cv.classList.add('hidden');
     this.cv3d.classList.add('hidden');
     $('matchHud').classList.add('hidden');
@@ -102,7 +120,7 @@ export class MatchScreen {
     if (!this.active || this.ended) return;
     this.paused = p;
     $('matchPause').classList.toggle('hidden', !p);
-    if (p) { this.cancel(); this.com.stop(); }
+    if (p) { this.cancel(); this.pad.reset(); this.com.stop(); }
     else this.last = performance.now();
   }
 
@@ -131,7 +149,8 @@ export class MatchScreen {
     this.cinema(false);
     this.r.follow(this.m, 0, true);
     this.banner('KICK OFF', '', 'meh', 1.2);
-    this.hint('Tap a team-mate to pass · Swipe to shoot · Hold to run', 7);
+    this.showPad();
+    this.hint(this.buttons ? 'Stick to move · Hold SHOOT for power · Double-tap SPRINT for a skill' : 'Tap a team-mate to pass · Swipe to shoot · Hold to run', 7);
     sfx('whistle'); crowdLevel(0.07);
     this.com.say('kickoff', {}, 2);
   }
@@ -161,6 +180,7 @@ export class MatchScreen {
         this.m.userSteer(w); this.uiState.steer = w; this.uiState.swipe = null;
       }
       const m = this.m;
+      if (this.buttons) this.drivePad();
       m.update(dt);
       for (const p of m.all) p.kick = p === m.ball.last && p.kickCD > 0.12 ? 1 : 0;
       this.r.follow(m, dt);
@@ -200,11 +220,27 @@ export class MatchScreen {
     });
   }
 
+  /** Turn the stick's screen direction into a direction on the pitch, whatever the camera. */
+  drivePad() {
+    const m = this.m, s = this.pad.stick, len = Math.hypot(s.x, s.y);
+    if (len < 0.15) m.input.move = null;
+    else {
+      const cx = this.r.W / 2, cy = this.r.H * 0.6;
+      const a = this.r.toWorld(cx, cy), b = this.r.toWorld(cx + (s.x / len) * 40, cy + (s.y / len) * 40);
+      const l = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+      m.input.move = { x: (b.x - a.x) / l * Math.min(1, len), y: (b.y - a.y) / l * Math.min(1, len) };
+    }
+    this.pad.update(m.ball.owner ? m.ball.owner.team === m.teams[0] : m.poss === m.teams[0], m.ctrl?.stamina ?? 1);
+  }
+
+  showPad() { this.pad.show(this.buttons && !this.uiState.cinematic); }
+
   /** Letterboxed "TV" mode for the intro, celebrations and replays. */
   cinema(on) {
     this.uiState.cinematic = on;
     $('matchHud').classList.toggle('cinema', on);
     if (!on) $('mReplay').classList.add('hidden');
+    if (this.pad && this.m) this.showPad();
   }
 
   skip() {
@@ -329,6 +365,7 @@ export class MatchScreen {
   down(e) {
     if (this.paused || this.ptr) return;
     if (this.uiState.cinematic) { this.skip(); return; }
+    if (this.buttons) return;
     const p = this.pt(e);
     this.ptr = { id: e.pointerId, t0: p.t, x0: p.x, y0: p.y, cx: p.x, cy: p.y, pts: [p], steering: false };
     this.cv.setPointerCapture?.(e.pointerId);

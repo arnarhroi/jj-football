@@ -30,6 +30,7 @@ class Player {
     this.recv = null; this.run = null; this.runT = rnd(0, 3);
     this.anim = Math.random() * 6;
     this.thinkT = 0;
+    this.stamina = 1; this.skillT = 0; this.skillCD = 0;
   }
 }
 
@@ -54,7 +55,8 @@ export class Match {
     this.time = 0; this.acc = 0;
     this.events = [];
     this.ctrl = null; this.ctrlLock = 0;
-    this.input = { steer: null };
+    // move: joystick direction on the pitch (length 0..1); sprint / press: buttons held down
+    this.input = { steer: null, move: null, sprint: false, press: false };
     this.poss = this.teams[0];
     this.kickoff(this.teams[0]);
   }
@@ -86,7 +88,7 @@ export class Match {
         const s = pl.slot;
         const p = pl.isGK ? 0.03 : Math.min(s.p * 0.55 + 0.05, tm === T ? 0.47 : 0.4);
         pl.x = this.latToX(tm, s.fx * 26); pl.y = this.pToY(tm, p);
-        pl.vx = pl.vy = 0; pl.recv = null; pl.run = null; pl.stun = 0; pl.slide = 0; pl.dive = 0; pl.kickCD = 0;
+        pl.vx = pl.vy = 0; pl.recv = null; pl.run = null; pl.stun = 0; pl.slide = 0; pl.dive = 0; pl.kickCD = 0; pl.skillT = 0;
         pl.face = tm.dir < 0 ? -Math.PI / 2 : Math.PI / 2;
       }
     }
@@ -282,7 +284,7 @@ export class Match {
     const b = this.ball;
     switch (this.state) {
       case 'kickoff':
-        if (this.stateT > (this.poss.user ? 6 : 1.0) || (this.poss.user && this.input.steer)) this.state = 'play';
+        if (this.stateT > (this.poss.user ? 6 : 1.0) || (this.poss.user && (this.input.steer || (this.input.move && Math.hypot(this.input.move.x, this.input.move.y) > 0.3)))) this.state = 'play';
         break;
       case 'dead':
         if (this.stateT > 1.1) this.takeRestart();
@@ -329,6 +331,120 @@ export class Match {
     if (best !== this.ctrl && bd < cd - 3) this.ctrl = best;
   }
 
+  // ---------------------------------------------------------------- button controls
+  get carrier() { const o = this.ball.owner; return o && o.team === this.teams[0] ? o : null; }
+
+  /** Direction the player means: the joystick if pushed, otherwise where they face. */
+  aimDir(pl) {
+    const m = this.input.move;
+    if (m && Math.hypot(m.x, m.y) > 0.2) { const l = Math.hypot(m.x, m.y); return { x: m.x / l, y: m.y / l }; }
+    return { x: Math.cos(pl.face), y: Math.sin(pl.face) };
+  }
+
+  /** The team-mate who best matches the aimed direction. */
+  mateToward(pl, dir, forward = false) {
+    let best = null, score = -1e9;
+    for (const p of pl.team.players) {
+      if (p === pl || p.isGK) continue;
+      const dx = p.x - pl.x, dy = p.y - pl.y, d = Math.hypot(dx, dy) || 1;
+      if (d > 48) continue;
+      const cos = (dx * dir.x + dy * dir.y) / d;
+      let s = cos * 40 - d * 0.45;
+      if (forward) s += (this.prog(pl.team, p.y) - this.prog(pl.team, pl.y)) * 30;
+      if (this.laneBlocked(pl, p.x, p.y, pl.team)) s -= 7;
+      if (s > score) { score = s; best = p; }
+    }
+    return best;
+  }
+
+  begin() {
+    if (this.state === 'kickoff') this.state = 'play';
+    return this.state === 'play';
+  }
+
+  userPass() {
+    if (!this.begin()) return;
+    const c = this.carrier;
+    if (!c) { this.userSwitch(); return; }
+    const m = this.mateToward(c, this.aimDir(c));
+    if (!m) return;
+    const lead = Math.min(0.9, dist(c, m) / 18);
+    this.pass(c, m.x + m.vx * lead, m.y + m.vy * lead, m);
+    this.ctrlLock = 0;
+  }
+
+  /** Ball into the space ahead of a runner. */
+  userThrough() {
+    if (!this.begin()) return;
+    const c = this.carrier;
+    if (!c) return;
+    const T = c.team, m = this.mateToward(c, this.aimDir(c), true);
+    if (!m) return;
+    const x = clamp(m.x + m.vx * 0.6, -HW + 2, HW - 2);
+    const y = clamp(m.y + T.dir * 9 + m.vy * 0.4, -HL + 3, HL - 3);
+    this.pass(c, x, y, m);
+    m.run = { x, y, t: 2.5 };
+    this.ctrlLock = 0;
+  }
+
+  /** power 0..1 comes from how long the button was held. */
+  userShoot(power) {
+    if (!this.begin()) return;
+    const c = this.carrier;
+    if (!c) { this.userTackle(); return; }
+    const T = c.team, gy = this.oppY(T), m = this.input.move;
+    if (Math.hypot(c.x, c.y - gy) > 45) {            // too far out: launch it upfield
+      const d = this.aimDir(c);
+      c.face = Math.atan2(d.y, d.x);
+      this.release(c);
+      const b = this.ball, sp = 16 + power * 12;
+      b.vx = d.x * sp; b.vy = d.y * sp; b.vz = 4 + power * 5; b.z = 0.1;
+      this.onEvent('kick', { power });
+      return;
+    }
+    // the stick picks the side of the goal; left alone, the far corner
+    const side = m && Math.abs(m.x) > 0.3 ? Math.sign(m.x) : -Math.sign(c.x || (Math.random() - 0.5));
+    const err = (1.08 - c.r / 100) * (2.5 + Math.max(0, power - 0.8) * 8);
+    this.shoot(c, side * 2.7 + gauss() * err, 0.25 + power * 0.75, Math.max(0, power - 0.9) * 40);
+  }
+
+  userTackle() {
+    const c = this.ctrl, b = this.ball;
+    if (!c || c.isGK || c.slide > 0 || c.stun > 0 || this.state !== 'play') return;
+    const dx = b.x + b.vx * 0.15 - c.x, dy = b.y + b.vy * 0.15 - c.y, l = Math.hypot(dx, dy) || 1;
+    const d = l < 8 ? { x: dx / l, y: dy / l } : this.aimDir(c);
+    c.slide = 0.45; c.slideDone = false; c.face = Math.atan2(d.y, d.x);
+    c.vx = d.x * 9; c.vy = d.y * 9;
+  }
+
+  /** Take over the next best-placed player. */
+  userSwitch() {
+    const b = this.ball, T = this.teams[0];
+    const near = T.players.filter((p) => !p.isGK && p !== this.ctrl)
+      .sort((p, q) => Math.hypot(p.x - b.x, p.y - b.y) - Math.hypot(q.x - b.x, q.y - b.y));
+    if (near.length) { this.ctrl = near[0]; this.ctrlLock = 2; }
+  }
+
+  /** A quick burst past a defender. */
+  userSkill() {
+    const c = this.carrier;
+    if (!c || c.skillCD > 0 || !this.begin()) return false;
+    c.skillT = 0.55; c.skillCD = 3;
+    const d = this.aimDir(c);
+    c.face = Math.atan2(d.y, d.x);
+    c.vx = d.x * c.speed * 1.35; c.vy = d.y * c.speed * 1.35;
+    return true;
+  }
+
+  /** Joystick steering for the controlled player. Returns their target, or null if the stick is idle. */
+  stickTarget(pl) {
+    const m = this.input.move;
+    const l = m ? Math.hypot(m.x, m.y) : 0;
+    if (l < 0.15) return null;
+    const sprint = this.input.sprint && pl.stamina > 0.05;
+    return { tx: pl.x + (m.x / l) * 6, ty: pl.y + (m.y / l) * 6, want: Math.min(1, l) * (sprint ? 1.18 : 0.9) };
+  }
+
   // ---------------------------------------------------------------- AI
   think(dt) {
     const b = this.ball;
@@ -347,6 +463,8 @@ export class Match {
         pl.kickCD = Math.max(0, pl.kickCD - dt);
         pl.stun = Math.max(0, pl.stun - dt);
         pl.dive = Math.max(0, pl.dive - dt);
+        pl.skillT = Math.max(0, pl.skillT - dt);
+        pl.skillCD = Math.max(0, pl.skillCD - dt);
         if (pl.recv && (this.time > pl.recv.t || b.owner)) pl.recv = null;
         let want = 0.75;
         let tx, ty;
@@ -356,10 +474,19 @@ export class Match {
           want = 0.6;
           if (this.state === 'kickoff' && pl === b.owner) { tx = pl.x; ty = pl.y; }
         } else if (pl === b.owner) {
-          if (T.user && this.input.steer && !pl.hold && !pl.isGK) { tx = this.input.steer.x; ty = this.input.steer.y; want = 0.95; }
+          const stick = T.user && !pl.hold && !pl.isGK ? this.stickTarget(pl) : null;
+          if (stick) ({ tx, ty, want } = stick);
+          else if (T.user && this.opts.buttons && !pl.hold && !pl.isGK) {
+            // no input: jog on gently
+            tx = pl.x + Math.cos(pl.face) * 3; ty = pl.y + Math.sin(pl.face) * 3; want = 0.22;
+          } else if (T.user && this.input.steer && !pl.hold && !pl.isGK) { tx = this.input.steer.x; ty = this.input.steer.y; want = 0.95; }
           else ({ tx, ty, want } = this.carrierThink(pl, dt));
         } else if (pl.isGK) {
           ({ tx, ty, want } = this.keeperThink(pl));
+        } else if (T.user && pl === this.ctrl && this.stickTarget(pl)) {
+          ({ tx, ty, want } = this.stickTarget(pl));
+        } else if (T.user && pl === cover && this.input.press && oppOwned) {
+          tx = b.owner.x + b.owner.vx * 0.2; ty = b.owner.y + b.owner.vy * 0.2; want = 1.05;
         } else if (T.user && pl === this.ctrl && this.input.steer) {
           tx = this.input.steer.x; ty = this.input.steer.y; want = 1;
         } else if (pl.recv && !b.owner) {
@@ -467,7 +594,7 @@ export class Match {
     // restart takers and keepers holding the ball stand still until they release it
     if (pl.hold || (pl.isGK && this.prog(T, pl.y) < 0.2)) {
       pl.holdT = (pl.holdT || 0) + dt;
-      const wait = T.user ? 4 : this.diff.cpuThink + 0.7;
+      const wait = T.user ? (this.opts.buttons ? 7 : 4) : this.diff.cpuThink + 0.7;
       if (pl.holdT > wait) this.aiDistribute(pl);
       return { tx: pl.x, ty: pl.y, want: 0 };
     }
@@ -549,6 +676,9 @@ export class Match {
       const d = Math.hypot(dx, dy);
       let speed = pl.speed * pl.want * (pl === b.owner ? 0.86 : 1);
       if (!pl.team.user) speed *= this.diff.cpuSpeed;
+      const sprinting = pl.team.user && pl === this.ctrl && this.input.sprint && pl.want > 1;
+      pl.stamina = clamp(pl.stamina + dt * (sprinting ? -0.14 : 0.07), 0, 1);
+      if (pl.skillT > 0) speed = pl.speed * 1.35;
       if (d < 2) speed *= d / 2;
       const dvx = d > 0.05 ? dx / d * speed : 0, dvy = d > 0.05 ? dy / d * speed : 0;
       const acc = pl.isGK && pl.dive > 0 ? 40 : 14;
@@ -713,7 +843,7 @@ export class Match {
 
   tackles(dt) {
     const b = this.ball, o = b.owner;
-    if (!o || o.hold) return;
+    if (!o || o.hold || o.skillT > 0.15) return;
     for (const d of o.team.opp.players) {
       if (d.stun > 0) continue;
       const dd = dist(d, o);

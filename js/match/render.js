@@ -80,7 +80,7 @@ export class MatchRenderer {
       g.strokeStyle = `rgba(255,210,63,${ui.tapMark.t})`; g.lineWidth = 3;
       g.beginPath(); g.arc(this.sx(ui.tapMark.x), this.sy(ui.tapMark.y), (1.6 - ui.tapMark.t) * s, 0, Math.PI * 2); g.stroke();
     }
-    if (!ui.cinematic) this.drawRadar(g, m);
+    if (!ui.cinematic) this.drawRadar(g, m, ui.miniTop);
   }
 
   drawLines(g) {
@@ -209,8 +209,8 @@ export class MatchRenderer {
     }
   }
 
-  drawRadar(g, m) {
-    const w = 62, h = 96, x0 = this.W - w - 10, y0 = this.H - h - 12 - (this.safeBottom || 0);
+  drawRadar(g, m, top) {
+    const w = 62, h = 96, x0 = top ? 12 : this.W - w - 10, y0 = top ? 62 : this.H - h - 12 - (this.safeBottom || 0);
     g.fillStyle = 'rgba(0,0,0,0.45)'; g.fillRect(x0 - 3, y0 - 3, w + 6, h + 6);
     g.strokeStyle = 'rgba(255,255,255,0.5)'; g.lineWidth = 1;
     g.strokeRect(x0, y0, w, h);
