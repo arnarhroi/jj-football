@@ -1,5 +1,6 @@
-// Offline support: cache-first for the app shell, refreshed in the background.
-const CACHE = 'jjf-v7';
+// Offline support. The game's own files come from the network whenever there is one, so a page can
+// never mix files from two releases; the cached copy is only used when the network fails.
+const CACHE = 'jjf-v8';
 // recorded commentary never changes under the same file name, so it keeps its own cache
 const VOICE = 'jjf-voice-v1';
 const ASSETS = [
@@ -10,14 +11,23 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  // 'reload' goes past the browser's own HTTP cache, which may still hold the previous release
+  e.waitUntil(caches.open(CACHE)
+    .then((c) => c.addAll(ASSETS.map((url) => new Request(url, { cache: 'reload' }))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== VOICE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    const old = keys.filter((k) => k !== CACHE && k !== VOICE);
+    await Promise.all(old.map((k) => caches.delete(k)));
+    await self.clients.claim();
+    // an open page may be running a mix of releases: load it again, once
+    if (old.length) {
+      for (const w of await self.clients.matchAll({ type: 'window' })) w.navigate(w.url).catch(() => {});
+    }
+  })());
 });
 
 self.addEventListener('fetch', (e) => {
@@ -29,13 +39,17 @@ self.addEventListener('fetch', (e) => {
     })));
     return;
   }
-  e.respondWith(
-    caches.match(e.request).then((hit) => {
-      const net = fetch(e.request).then((res) => {
-        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); }
-        return res;
-      }).catch(() => hit);
-      return hit || net;
-    })
-  );
+  e.respondWith((async () => {
+    try {
+      // 'no-cache' asks the server whether the file changed (cheap when it hasn't)
+      const res = await fetch(e.request.url, { cache: 'no-cache' });
+      const cache = await caches.open(CACHE);
+      if (res.ok) { e.waitUntil(cache.put(e.request, res.clone())); return res; }
+      return (await cache.match(e.request)) || res;
+    } catch (err) {
+      const hit = await caches.match(e.request, { ignoreSearch: true });
+      if (hit) return hit;
+      throw err;
+    }
+  })());
 });
